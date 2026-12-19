@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { SellerSalesView } from "@/components/dashboard/seller/SellerSalesView";
 
 export default function SellerSalesPage() {
-  return (
-    <RoutePlaceholder
-      section="Seller Dashboard"
-      title="My Sales"
-      description="Manage incoming orders and update shipment status."
-      route="/dashboard/seller/sales"
-    />
-  );
+  return <SellerSalesView />;
 }
