@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { ListingDetailsView } from "@/components/listings/ListingDetailsView";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ListingDetailsPageProps {
   params: Promise<{ id: string }>;
@@ -7,20 +8,22 @@ interface ListingDetailsPageProps {
 
 async function ListingDetailsContent({ params }: ListingDetailsPageProps) {
   const { id } = await params;
-
-  return (
-    <RoutePlaceholder
-      section="Marketplace"
-      title="Listing Details"
-      description="View full product details, seller info, condition, reviews, and checkout action."
-      route={`/listings/${id}`}
-    />
-  );
+  return <ListingDetailsView id={id} />;
 }
 
 export default function ListingDetailsPage({ params }: ListingDetailsPageProps) {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading...</div>}>
+    <Suspense
+      fallback={
+        <section className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+          <Skeleton className="h-8 w-32" />
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <Skeleton className="aspect-[4/3] rounded-2xl lg:col-span-7" />
+            <Skeleton className="h-96 rounded-2xl lg:col-span-5" />
+          </div>
+        </section>
+      }
+    >
       <ListingDetailsContent params={params} />
     </Suspense>
   );
