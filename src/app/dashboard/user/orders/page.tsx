@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { UserOrdersView } from "@/components/dashboard/user/UserOrdersView";
 
 export default function UserOrdersPage() {
-  return (
-    <RoutePlaceholder
-      section="User Dashboard"
-      title="My Orders"
-      description="Track orders, download receipts, confirm delivery, and leave reviews."
-      route="/dashboard/user/orders"
-    />
-  );
+  return <UserOrdersView />;
 }
