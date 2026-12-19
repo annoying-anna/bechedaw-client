@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { AdminOrdersView } from "@/components/dashboard/admin/AdminOrdersView";
 
 export default function AdminOrdersPage() {
-  return (
-    <RoutePlaceholder
-      section="Admin Dashboard"
-      title="Manage Orders"
-      description="Monitor platform orders, filter by status/date, and handle refunds."
-      route="/dashboard/admin/orders"
-    />
-  );
+  return <AdminOrdersView />;
 }
