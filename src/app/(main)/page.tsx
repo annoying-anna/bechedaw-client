@@ -3,6 +3,7 @@ import {
   HowItWorksSection,
   MarketplaceHomeDynamic,
   SellerCtaSection,
+  TestimonialsSection,
   WhyChooseSection,
 } from "@/components/home/HomeSections";
 
@@ -13,6 +14,7 @@ export default function HomePage() {
       <MarketplaceHomeDynamic />
       <HowItWorksSection />
       <WhyChooseSection />
+      <TestimonialsSection />
       <SellerCtaSection />
     </>
   );

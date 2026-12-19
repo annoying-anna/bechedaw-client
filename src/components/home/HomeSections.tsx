@@ -166,13 +166,30 @@ export function HeroSection() {
           className="lg:col-span-5"
         >
           <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
-            <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&q=80"
                 alt="Community members trading pre-owned goods securely"
                 className="h-full w-full object-cover"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent p-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900">
+                    Electronics
+                  </span>
+                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900">
+                    Furniture
+                  </span>
+                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900">
+                    Books &amp; More
+                  </span>
+                </div>
+              </div>
+              <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-semibold text-slate-950 shadow">
+                <Star className="h-3 w-3 fill-slate-950" />
+                Trusted Deals
+              </div>
             </div>
             <div className="grid grid-cols-2 divide-x divide-border border-t border-border bg-card p-4">
               <div className="flex items-center gap-2.5 pr-3">
@@ -502,6 +519,126 @@ export function WhyChooseSection() {
                 <p className="text-sm leading-6 text-muted-foreground">
                   {feature.description}
                 </p>
+              </Card>
+            );
+          })}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+interface TestimonialItem {
+  _id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  reviewer?: { _id?: string; name?: string; profileImage?: string };
+  listing?: { _id?: string; title?: string; image?: string };
+}
+
+export function TestimonialsSection() {
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<TestimonialItem[]>("/reviews/testimonials?limit=6")
+      .then((res) => {
+        if (!active || !Array.isArray(res.data)) return;
+        setTestimonials(res.data);
+      })
+      .catch(() => {
+        // Hide gracefully when empty or unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (testimonials.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="border-t border-border bg-background">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
+          <Badge variant="warning">Verified Buyer Feedback</Badge>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            What Our Community Says
+          </h2>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            Real reviews submitted after delivered orders on Bechedaw.com.
+          </p>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={sectionViewport}
+          transition={{ duration: 0.4 }}
+          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {testimonials.map((item) => {
+            const name = item.reviewer?.name || "Verified Buyer";
+            const avatar = item.reviewer?.profileImage;
+            const initials = name
+              .split(" ")
+              .map((p) => p[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
+
+            return (
+              <Card key={item._id} className="flex h-full flex-col gap-4 p-6">
+                <div className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={
+                        i < item.rating
+                          ? "h-4 w-4 fill-amber-400 text-amber-400"
+                          : "h-4 w-4 text-muted-foreground/30"
+                      }
+                    />
+                  ))}
+                </div>
+
+                <p className="flex-1 text-sm leading-6 text-foreground">
+                  &ldquo;{item.comment}&rdquo;
+                </p>
+
+                <div className="flex items-center gap-3 border-t border-border pt-4">
+                  {avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={avatar}
+                      alt={name}
+                      className="h-9 w-9 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                      {initials}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {name}
+                    </p>
+                    {item.listing?.title && item.listing._id ? (
+                      <Link
+                        href={`/listings/${item.listing._id}`}
+                        className="line-clamp-1 text-xs text-muted-foreground hover:text-primary"
+                      >
+                        Purchased: {item.listing.title}
+                      </Link>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        Verified Purchase
+                      </p>
+                    )}
+                  </div>
+                </div>
               </Card>
             );
           })}
