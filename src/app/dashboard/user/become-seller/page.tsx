@@ -1,12 +1,17 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { BecomeSellerView } from "@/components/seller/BecomeSellerView";
 
 export default function UserBecomeSellerPage() {
   return (
-    <RoutePlaceholder
-      section="User Dashboard"
-      title="Become a Seller"
-      description="Submit or track your seller verification application."
-      route="/dashboard/user/become-seller"
-    />
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          Become a Seller
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Upgrade your account to publish moderated listings and sell safely.
+        </p>
+      </div>
+      <BecomeSellerView compact />
+    </div>
   );
 }

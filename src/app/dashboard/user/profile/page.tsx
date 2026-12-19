@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { ProfileSettingsView } from "@/components/dashboard/ProfileSettingsView";
 
 export default function UserProfilePage() {
-  return (
-    <RoutePlaceholder
-      section="User Dashboard"
-      title="Profile Settings"
-      description="Update your name, profile image, phone number, and address."
-      route="/dashboard/user/profile"
-    />
-  );
+  return <ProfileSettingsView />;
 }
