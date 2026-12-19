@@ -1,0 +1,564 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  Bot,
+  CheckCircle2,
+  CreditCard,
+  LayoutGrid,
+  PackageOpen,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Store,
+  UserPlus,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ListingCard, ListingCardSkeleton } from "@/components/shared/ListingCard";
+import { slugifyCategory } from "@/lib/format";
+import { apiFetch } from "@/services/api";
+import type { Category, Listing } from "@/types";
+
+const sectionViewport = { once: true, amount: 0.15 } as const;
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: "01",
+    title: "Create Your Account",
+    description:
+      "Sign up as a buyer to start discovering deals, or register as a seller for admin verification.",
+    icon: UserPlus,
+  },
+  {
+    step: "02",
+    title: "List or Browse Items",
+    description:
+      "Approved sellers publish moderated listings while buyers filter by category, price, condition, and location.",
+    icon: Search,
+  },
+  {
+    step: "03",
+    title: "Secure Checkout",
+    description:
+      "Complete payment safely through Stripe with server-side verification and full order tracking.",
+    icon: CreditCard,
+  },
+  {
+    step: "04",
+    title: "Receive & Review",
+    description:
+      "Confirm delivery once your item arrives and leave an honest review to build seller trust.",
+    icon: Star,
+  },
+];
+
+const WHY_CHOOSE_FEATURES = [
+  {
+    title: "Verified Sellers",
+    description:
+      "Every seller goes through admin approval before publishing a single product on Bechedaw.com.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Moderated Listings",
+    description:
+      "Listings are reviewed before going live to reduce spam, duplicates, and misleading offers.",
+    icon: CheckCircle2,
+  },
+  {
+    title: "Secure Payments",
+    description:
+      "Online checkout powered by Stripe with server-side verification and duplicate-payment protection.",
+    icon: CreditCard,
+  },
+  {
+    title: "Community Reviews",
+    description:
+      "Only verified buyers with delivered orders can leave one review per purchase — authentic feedback only.",
+    icon: Star,
+  },
+  {
+    title: "AI Shopping Assistant",
+    description:
+      "Chat with Bechedaw Assistant to discover real listings matching your budget, condition, and city.",
+    icon: Bot,
+  },
+];
+
+export function HeroSection() {
+  return (
+    <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-teal-50/70 via-background to-background dark:from-teal-950/25 dark:via-background dark:to-background">
+      <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
+
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="space-y-6 lg:col-span-7"
+        >
+          <Badge variant="info" className="gap-1.5 px-3 py-1 text-xs">
+            <Sparkles className="h-3.5 w-3.5" />
+            Verified Pre-Owned Community Marketplace
+          </Badge>
+
+          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            Buy &amp; sell pre-owned goods with{" "}
+            <span className="text-primary">real trust.</span>
+          </h1>
+
+          <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+            Skip the chaos of unverified social groups. Discover moderated
+            second-hand electronics, furniture, vehicles, books, and more —
+            backed by approved sellers, secure Stripe payments, and verified
+            buyer reviews.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button asChild size="lg" className="gap-2">
+              <Link href="/register?role=seller">
+                <Store className="h-4 w-4" />
+                Start Selling
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="gap-2">
+              <Link href="/listings">
+                Explore Listings
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+
+          <div className="grid max-w-xl grid-cols-3 gap-4 border-t border-border/70 pt-6">
+            <div>
+              <p className="text-xl font-bold text-foreground sm:text-2xl">
+                100%
+              </p>
+              <p className="text-xs text-muted-foreground">Moderated Items</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-foreground sm:text-2xl">
+                Verified
+              </p>
+              <p className="text-xs text-muted-foreground">Approved Sellers</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-foreground sm:text-2xl">
+                Protected
+              </p>
+              <p className="text-xs text-muted-foreground">Stripe Checkout</p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+          className="lg:col-span-5"
+        >
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+            <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&q=80"
+                alt="Community members trading pre-owned goods securely"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="grid grid-cols-2 divide-x divide-border border-t border-border bg-card p-4">
+              <div className="flex items-center gap-2.5 pr-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                  <ShieldCheck className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-foreground">
+                    Seller Verified
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Admin reviewed
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 pl-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                  <Bot className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-foreground">
+                    AI Assistant
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Smart discovery
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+export function MarketplaceHomeDynamic() {
+  const [featuredListings, setFeaturedListings] = useState<Listing[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingListings, setLoadingListings] = useState(true);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [listingsError, setListingsError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadHomeData() {
+      try {
+        const res = await apiFetch<Category[]>("/categories");
+        if (active && Array.isArray(res.data)) {
+          setCategories(res.data);
+        }
+      } catch {
+        // Keep graceful empty state when API is offline
+      } finally {
+        if (active) setLoadingCategories(false);
+      }
+
+      try {
+        const res = await apiFetch<Listing[]>("/listings/featured?limit=8");
+        if (active && Array.isArray(res.data)) {
+          setFeaturedListings(res.data);
+        }
+      } catch {
+        if (active) setListingsError(true);
+      } finally {
+        if (active) setLoadingListings(false);
+      }
+    }
+
+    void loadHomeData();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const categoryNameById = new Map<string, string>();
+  for (const cat of categories) {
+    categoryNameById.set(cat._id, cat.name);
+  }
+
+  return (
+    <>
+      {/* Featured Listings */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="space-y-1.5">
+            <Badge variant="warning">Curated Picks</Badge>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Featured Listings
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Hand-picked, approved pre-owned deals from verified sellers across
+              the community.
+            </p>
+          </div>
+          <Button asChild variant="outline" size="sm" className="w-fit gap-1.5">
+            <Link href="/listings">
+              View All Listings
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+
+        {loadingListings ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <ListingCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : featuredListings.length > 0 ? (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={sectionViewport}
+            transition={{ duration: 0.4 }}
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {featuredListings.map((listing) => (
+              <ListingCard
+                key={listing._id}
+                listing={listing}
+                categoryName={categoryNameById.get(listing.categoryId)}
+              />
+            ))}
+          </motion.div>
+        ) : (
+          <Card className="flex flex-col items-center justify-center gap-3 border-dashed px-6 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <PackageOpen className="h-6 w-6" />
+            </span>
+            <h3 className="text-base font-semibold text-foreground">
+              {listingsError
+                ? "Couldn't load featured listings right now"
+                : "No featured listings yet"}
+            </h3>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {listingsError
+                ? "Start the backend server and configure MONGODB_URI to view live approved deals."
+                : "Approved featured listings will appear here automatically. Browse all items or list something today."}
+            </p>
+            <div className="flex gap-2 pt-2">
+              <Button asChild size="sm" variant="outline">
+                <Link href="/listings">Explore Listings</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href="/register?role=seller">Start Selling</Link>
+              </Button>
+            </div>
+          </Card>
+        )}
+      </section>
+
+      {/* Popular Categories */}
+      <section className="border-y border-border bg-muted/30">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-1.5">
+              <Badge variant="info">Explore</Badge>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Popular Categories
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Jump directly into the most active pre-owned departments.
+              </p>
+            </div>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="w-fit gap-1.5"
+            >
+              <Link href="/categories">
+                All Categories
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+
+          {loadingCategories ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Card key={i} className="overflow-hidden">
+                  <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                  <div className="p-3">
+                    <Skeleton className="h-4 w-2/3" />
+                  </div>
+                </Card>
+              ))}
+            </div>
+          ) : categories.length > 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={sectionViewport}
+              transition={{ duration: 0.4 }}
+              className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6"
+            >
+              {categories.slice(0, 6).map((cat) => (
+                <Link
+                  key={cat._id}
+                  href={`/categories/${slugifyCategory(cat.name)}`}
+                  className="group block h-full"
+                >
+                  <Card className="flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cat.image}
+                        alt={cat.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="flex flex-1 items-center justify-between gap-2 p-3">
+                      <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                        {cat.name}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                    </div>
+                  </Card>
+                </Link>
+              ))}
+            </motion.div>
+          ) : (
+            <Card className="flex flex-col items-center justify-center gap-2 border-dashed px-6 py-10 text-center">
+              <LayoutGrid className="h-6 w-6 text-muted-foreground" />
+              <p className="text-sm font-medium text-foreground">
+                Categories will appear here once seeded
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Run the backend seed script to populate Electronics, Furniture,
+                Vehicles, Books, Fashion, and Home Appliances.
+              </p>
+            </Card>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function HowItWorksSection() {
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
+        <Badge variant="outline">Simple Process</Badge>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          How Bechedaw.com Works
+        </h2>
+        <p className="text-sm text-muted-foreground sm:text-base">
+          From account signup to verified delivery review in four straightforward
+          steps.
+        </p>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={sectionViewport}
+        transition={{ duration: 0.4 }}
+        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {HOW_IT_WORKS_STEPS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Card
+              key={item.step}
+              className="flex h-full flex-col gap-3 p-6 transition-all duration-200 hover:border-primary/40 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="font-mono text-xs font-semibold text-muted-foreground">
+                  {item.step}
+                </span>
+              </div>
+              <h3 className="text-base font-semibold text-foreground">
+                {item.title}
+              </h3>
+              <p className="text-sm leading-6 text-muted-foreground">
+                {item.description}
+              </p>
+            </Card>
+          );
+        })}
+      </motion.div>
+    </section>
+  );
+}
+
+export function WhyChooseSection() {
+  return (
+    <section className="border-t border-border bg-muted/20">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
+          <Badge variant="info">Built for Safety</Badge>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Why Choose Bechedaw.com?
+          </h2>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            Every layer of the marketplace is designed to protect buyers and
+            reward trustworthy sellers.
+          </p>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={sectionViewport}
+          transition={{ duration: 0.4 }}
+          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {WHY_CHOOSE_FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <Card
+                key={feature.title}
+                className="flex h-full flex-col gap-3 p-6 transition-all duration-200 hover:border-primary/40 hover:shadow-sm"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="text-base font-semibold text-foreground">
+                  {feature.title}
+                </h3>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  {feature.description}
+                </p>
+              </Card>
+            );
+          })}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+export function SellerCtaSection() {
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={sectionViewport}
+        transition={{ duration: 0.45 }}
+        className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-12 sm:py-16"
+      >
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="max-w-2xl space-y-3">
+            <Badge className="border-white/25 bg-white/15 text-primary-foreground hover:bg-white/20">
+              Turn Unused Items Into Cash
+            </Badge>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+              Ready to sell on a marketplace buyers actually trust?
+            </h2>
+            <p className="text-sm leading-6 text-primary-foreground/85 sm:text-base">
+              Apply for a verified seller account in minutes. Once approved,
+              publish listings, manage incoming orders, and track sales revenue
+              from your dedicated Seller Dashboard.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="gap-2 bg-white text-slate-900 hover:bg-slate-100"
+            >
+              <Link href="/become-seller">
+                Become a Seller
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            >
+              <Link href="/listings">Browse Deals</Link>
+            </Button>
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

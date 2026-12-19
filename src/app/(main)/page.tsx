@@ -1,12 +1,19 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import {
+  HeroSection,
+  HowItWorksSection,
+  MarketplaceHomeDynamic,
+  SellerCtaSection,
+  WhyChooseSection,
+} from "@/components/home/HomeSections";
 
 export default function HomePage() {
   return (
-    <RoutePlaceholder
-      section="Home"
-      title="Bechedaw.com"
-      description="Part 1 scaffold complete. Hero, featured listings, categories, testimonials, and animations will be implemented next."
-      route="/"
-    />
+    <>
+      <HeroSection />
+      <MarketplaceHomeDynamic />
+      <HowItWorksSection />
+      <WhyChooseSection />
+      <SellerCtaSection />
+    </>
   );
 }
