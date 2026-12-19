@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bechedaw.com — Client Application
 
-## Getting Started
+> **Bechedaw.com — Community Buy & Sell Marketplace for Pre-Owned Goods**  
+> Modern Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + ShadCN UI + Framer Motion frontend for buying and selling verified second-hand goods safely.
 
-First, run the development server:
+## Live URLs
+- **Live Site URL:** `<paste-deployed-client-url-here>`
+- **Server API URL:** `<paste-deployed-server-url-here>`
 
+## Purpose
+Bechedaw.com replaces fragmented, unverified social-media buy-and-sell groups with a structured, moderated community marketplace offering verified sellers, advanced search/filtering, secure Stripe payments, role-based dashboards, verified buyer reviews, and an AI shopping assistant.
+
+## Key Features
+- **Unique Responsive Marketplace UI** — Cohesive teal/amber visual identity, consistent `Navbar` (with search, role-aware dropdown, `NotificationBell`, and mobile menu) and `Footer` (with the new X logo, quick links, contact details, and newsletter UI).
+- **Dynamic Homepage** — Hero showcase banner, featured approved listings (`GET /api/listings/featured`), popular categories, How It Works, Why Choose Bechedaw.com?, dynamic community testimonials (`GET /api/reviews/testimonials`), and smooth Framer Motion animations.
+- **Advanced Search, Filter, Sort & Pagination (Challenge 2 UI)** — `/listings` and `/categories/[slug]` sync search keywords, category, min/max BDT price, condition, location, sort (`newest`, `price_asc`, `price_desc`, `popular`), and pagination directly with URL params and backend MongoDB queries.
+- **Authentication & Refresh-Safe RBAC** — BetterAuth client with `jwtClient()` + first-party Next.js `/api/:path*` rewrite proxy. Custom `Login` (with demo quick-fill buttons), `Register` (Buy/Sell role selection & live password checklist), `ProtectedRoute` guard (never flashes premature redirects on refresh; shows Pending/Rejected seller status view), custom `404`, and role-aware `403`.
+- **Listing Details, Wishlist & Stripe Checkout** — Interactive image gallery, seller rating card, verified buyer reviews, optimistic wishlist toggle, protected `/checkout/[listingId]`, `/payment/success` server-side verification, and `/payment/cancel` retry/cancel actions.
+- **Role-Based Dashboards (Recharts Analytics):**
+  - **User (`/dashboard/user`):** Overview, My Orders, Order Details (visual timeline, delivery confirmation, inline review form, printable receipt), Wishlist, My Payments, My Reviews, Become a Seller, Profile Settings.
+  - **Seller (`/dashboard/seller`):** Overview (monthly revenue & listing status charts), My Listings (safe delete/archive), Create & Edit Listing (multi-image Cloudinary upload), My Sales (ship/deliver controls), My Purchases, My Payments, Seller Profile.
+  - **Admin (`/dashboard/admin`):** Overview (platform KPIs & 3 aggregation charts), Manage Users (search, ban/unban, promote, orders modal), Manage Sellers (application approvals & activity inspector), Manage Listings (approve/reject/feature/remove), Manage Categories (full CRUD with safe delete errors), Manage Orders (filters & Stripe refunds), Transactions ledger, Manage Reviews moderation.
+- **Bechedaw AI Shopping Assistant (Challenge 1 UI)** — Global floating chat widget powered by backend Google Gemini API returning clickable grounded listing cards.
+- **In-App Notifications** — Authenticated `NotificationBell` dropdown in both `Navbar` and `DashboardShell`.
+- **Cloudinary File Uploads** — Reusable `ImageUploadInput` supporting URLs or direct PNG/JPEG/WEBP/PDF uploads.
+
+## Test Credentials (Dev Seed Defaults)
+After seeding the backend (`npm run seed` in `bechedaw-server`), use:
+
+| Role | Email | Password | Dashboard Route |
+| --- | --- | --- | --- |
+| **Admin** | `admin@bechedaw.com` | `Admin123` | `/dashboard/admin` |
+| **Approved Seller** | `seller@bechedaw.com` | `Seller123` | `/dashboard/seller` |
+| **Buyer (`user`)** | `buyer@bechedaw.com` | `Buyer123` | `/dashboard/user` |
+
+## Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+
+| Variable | Description |
+| --- | --- |
+| `BACKEND_URL` | Server-side target used by `next.config.ts` rewrites (`/api/:path*` → `${BACKEND_URL}/api/:path*`, default `http://localhost:5000`) |
+| `NEXT_PUBLIC_API_URL` | Client API base path (keep `/api` for first-party proxy rewrites) |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | Optional override; leave empty to keep BetterAuth cookies first-party through the proxy |
+
+## Local Development
 ```bash
+npm install
+cp .env.example .env.local
+# Ensure bechedaw-server is running on BACKEND_URL (default http://localhost:5000)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Build & Verify
+```bash
+npx tsc --noEmit   # TypeScript check
+npm run build      # Production build (Next.js 16 Turbopack + Cache Components)
+npm start          # Start production server
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## npm Packages Used
+**Dependencies (`package.json`):**
+- `@radix-ui/react-slot` (`^1.5.4`)
+- `better-auth` (`^1.7.31`)
+- `class-variance-authority` (`^0.7.1`)
+- `clsx` (`^2.1.1`)
+- `framer-motion` (`^15.0.3`)
+- `lucide-react` (`^1.94.0`)
+- `next` (`16.5.3`)
+- `react` (`19.3.1`)
+- `react-dom` (`19.3.1`)
+- `recharts` (`^3.11.3`)
+- `sonner` (`^2.0.8`)
+- `tailwind-merge` (`^3.7.3`)
+- `zod` (`^4.6.7`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Dev Dependencies (`package.json`):**
+- `@tailwindcss/turbopack` (`4.3.3`)
+- `@types/node` (`^20`)
+- `@types/react` (`^19`)
+- `@types/react-dom` (`^19`)
+- `eslint` (`^10`)
+- `eslint-config-next` (`16.5.3`)
+- `tailwindcss` (`4.3.3`)
+- `typescript` (`^5`)
