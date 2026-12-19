@@ -16,7 +16,7 @@ import type { UserProfile } from "@/types";
 interface AuthContextValue {
   user: UserProfile | null;
   isLoading: boolean;
-  refreshSession: () => Promise<void>;
+  refreshSession: () => Promise<UserProfile | null>;
   getToken: () => Promise<string | null>;
   logout: () => Promise<void>;
 }
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const refreshSession = useCallback(async () => {
+  const refreshSession = useCallback(async (): Promise<UserProfile | null> => {
     try {
       const sessionRes = await authClient.getSession();
       const sessionUser = sessionRes?.data?.user;
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!sessionUser) {
         tokenCacheRef.current = null;
         setUser(null);
-        return;
+        return null;
       }
 
       // Fetch fresh user profile from backend (role, sellerStatus, isBanned, wishlist)
@@ -69,14 +69,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         if (profileRes.data) {
           setUser(profileRes.data);
-          return;
+          return profileRes.data;
         }
       } catch {
         // Fallback to session user fields if /users/me is momentarily unreachable
       }
 
       const raw = sessionUser as Record<string, unknown>;
-      setUser({
+      const fallbackUser: UserProfile = {
         id: sessionUser.id,
         name: sessionUser.name,
         email: sessionUser.email,
@@ -96,10 +96,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ? raw.sellerStatus
             : null,
         isBanned: Boolean(raw.isBanned),
-      });
+      };
+      setUser(fallbackUser);
+      return fallbackUser;
     } catch {
       tokenCacheRef.current = null;
       setUser(null);
+      return null;
     } finally {
       setIsLoading(false);
     }
