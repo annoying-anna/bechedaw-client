@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { UserReviewsView } from "@/components/dashboard/user/UserReviewsView";
 
 export default function UserReviewsPage() {
-  return (
-    <RoutePlaceholder
-      section="User Dashboard"
-      title="My Reviews"
-      description="View submitted reviews and review eligible delivered orders."
-      route="/dashboard/user/reviews"
-    />
-  );
+  return <UserReviewsView />;
 }
