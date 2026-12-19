@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { ListingForm } from "@/components/dashboard/seller/ListingForm";
 
 export default function CreateListingPage() {
-  return (
-    <RoutePlaceholder
-      section="Seller Dashboard"
-      title="Create Listing"
-      description="Submit a new product listing for admin approval."
-      route="/dashboard/seller/listings/create"
-    />
-  );
+  return <ListingForm mode="create" />;
 }

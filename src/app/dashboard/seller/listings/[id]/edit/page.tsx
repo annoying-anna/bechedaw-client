@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { ListingForm } from "@/components/dashboard/seller/ListingForm";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface EditListingPageProps {
   params: Promise<{ id: string }>;
@@ -7,20 +8,19 @@ interface EditListingPageProps {
 
 async function EditListingContent({ params }: EditListingPageProps) {
   const { id } = await params;
-
-  return (
-    <RoutePlaceholder
-      section="Seller Dashboard"
-      title="Edit Listing"
-      description="Update listing details and images while preserving confirmed order history."
-      route={`/dashboard/seller/listings/${id}/edit`}
-    />
-  );
+  return <ListingForm mode="edit" listingId={id} />;
 }
 
 export default function EditListingPage({ params }: EditListingPageProps) {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="max-w-3xl space-y-4">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-96 w-full rounded-xl" />
+        </div>
+      }
+    >
       <EditListingContent params={params} />
     </Suspense>
   );
