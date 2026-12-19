@@ -21,7 +21,7 @@ export function UserPaymentsView({
   endpoint?: string;
   title?: string;
   subtitle?: string;
-  orderLinkBase?: string;
+  orderLinkBase?: string | null;
 }) {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,12 +95,18 @@ export function UserPaymentsView({
                       </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs">
-                      <Link
-                        href={`${orderLinkBase}/${payment.orderId}`}
-                        className="text-primary hover:underline"
-                      >
-                        #{payment.orderId.slice(-8)}
-                      </Link>
+                      {orderLinkBase ? (
+                        <Link
+                          href={`${orderLinkBase}/${payment.orderId}`}
+                          className="text-primary hover:underline"
+                        >
+                          #{payment.orderId.slice(-8)}
+                        </Link>
+                      ) : (
+                        <span className="text-foreground">
+                          #{payment.orderId.slice(-8)}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 font-semibold text-primary">
                       {formatBDT(payment.amount)}

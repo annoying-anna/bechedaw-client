@@ -1,4 +1,22 @@
-import type { OrderStatus, PaymentStatus } from "@/types";
+import type { ListingStatus, OrderStatus, PaymentStatus } from "@/types";
+
+export function getListingStatusVariant(
+  status: ListingStatus
+): "default" | "secondary" | "outline" | "destructive" | "success" | "warning" | "info" {
+  switch (status) {
+    case "approved":
+    case "active":
+      return "success";
+    case "pending":
+      return "warning";
+    case "sold":
+      return "info";
+    case "rejected":
+      return "destructive";
+    default:
+      return "secondary";
+  }
+}
 
 export function getOrderStatusVariant(
   status: OrderStatus
