@@ -1,12 +1,21 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { Badge } from "@/components/ui/badge";
+import { BecomeSellerView } from "@/components/seller/BecomeSellerView";
 
 export default function BecomeSellerPage() {
   return (
-    <RoutePlaceholder
-      section="Seller Onboarding"
-      title="Become a Seller"
-      description="Submit a seller verification application to start listing pre-owned items."
-      route="/become-seller"
-    />
+    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mb-10 max-w-2xl space-y-2">
+        <Badge variant="info">Seller Onboarding</Badge>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Become a Verified Seller
+        </h1>
+        <p className="text-sm text-muted-foreground sm:text-base">
+          Reach serious local buyers with moderated listings, Stripe payments,
+          and a dedicated seller dashboard.
+        </p>
+      </div>
+
+      <BecomeSellerView />
+    </section>
   );
 }
