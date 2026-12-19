@@ -27,6 +27,7 @@ import {
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
+import { NotificationBell } from "./NotificationBell";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -132,7 +133,9 @@ export function Navbar() {
           {isLoading ? (
             <div className="h-9 w-24 animate-pulse rounded-md bg-muted" />
           ) : user ? (
-            <div className="relative" ref={dropdownRef}>
+            <div className="flex items-center gap-2">
+              <NotificationBell />
+              <div className="relative" ref={dropdownRef}>
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -225,6 +228,7 @@ export function Navbar() {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </div>
             </div>
           ) : (
             <div className="flex items-center gap-2">

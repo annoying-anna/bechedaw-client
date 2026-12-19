@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { BrandLogo } from "@/components/shared/BrandLogo";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -245,6 +246,8 @@ export function DashboardShell({
             >
               <Link href="/listings">Browse Listings</Link>
             </Button>
+
+            <NotificationBell />
 
             <div className="flex items-center gap-2.5 rounded-full border border-border bg-background py-1 pl-1 pr-3">
               {avatarUrl ? (
