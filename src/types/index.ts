@@ -28,3 +28,48 @@ export interface ApiResponse<T> {
   };
   data?: T;
 }
+
+export interface UserProfile {
+  _id?: string;
+  id?: string;
+  name: string;
+  email: string;
+  profileImage?: string;
+  image?: string | null;
+  phone?: string;
+  address?: string;
+  role: UserRole;
+  sellerStatus?: SellerStatus | null;
+  businessName?: string;
+  businessDescription?: string;
+  isBanned?: boolean;
+  wishlist?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Category {
+  _id: string;
+  name: string;
+  description: string;
+  image: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Listing {
+  _id: string;
+  title: string;
+  description: string;
+  images: string[];
+  price: number;
+  categoryId: string;
+  condition: ListingCondition;
+  location: string;
+  sellerId: string;
+  status: ListingStatus;
+  isFeatured: boolean;
+  views: number;
+  createdAt: string;
+  updatedAt: string;
+}
