@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { AdminListingsView } from "@/components/dashboard/admin/AdminListingsView";
 
 export default function AdminListingsPage() {
-  return (
-    <RoutePlaceholder
-      section="Admin Dashboard"
-      title="Manage Listings"
-      description="Moderate pending listings, feature/unfeature items, and remove violations."
-      route="/dashboard/admin/listings"
-    />
-  );
+  return <AdminListingsView />;
 }
