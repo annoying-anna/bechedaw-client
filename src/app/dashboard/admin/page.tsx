@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { AdminOverviewView } from "@/components/dashboard/admin/AdminOverviewView";
 
 export default function AdminDashboardPage() {
-  return (
-    <RoutePlaceholder
-      section="Admin Dashboard"
-      title="Admin Dashboard"
-      description="Platform-wide analytics powered by MongoDB aggregation pipelines."
-      route="/dashboard/admin"
-    />
-  );
+  return <AdminOverviewView />;
 }
