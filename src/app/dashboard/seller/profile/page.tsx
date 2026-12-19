@@ -1,12 +1,11 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { ProfileSettingsView } from "@/components/dashboard/ProfileSettingsView";
 
 export default function SellerProfilePage() {
   return (
-    <RoutePlaceholder
-      section="Seller Dashboard"
+    <ProfileSettingsView
+      includeBusinessFields
       title="Seller Profile"
-      description="Manage business name, description, contact info, and profile image."
-      route="/dashboard/seller/profile"
+      subtitle="Manage your personal contact information and public business details."
     />
   );
 }

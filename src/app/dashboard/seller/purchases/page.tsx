@@ -1,12 +1,12 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { UserOrdersView } from "@/components/dashboard/user/UserOrdersView";
 
 export default function SellerPurchasesPage() {
   return (
-    <RoutePlaceholder
-      section="Seller Dashboard"
+    <UserOrdersView
+      endpoint="/orders/my-orders"
       title="My Purchases"
-      description="Track orders placed by this seller account as a buyer."
-      route="/dashboard/seller/purchases"
+      subtitle="Orders you placed as a buyer on Bechedaw.com."
+      detailsBasePath="/dashboard/seller/purchases"
     />
   );
 }
