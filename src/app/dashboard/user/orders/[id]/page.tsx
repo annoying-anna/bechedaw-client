@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { UserOrderDetailsView } from "@/components/dashboard/user/UserOrderDetailsView";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface UserOrderDetailsPageProps {
   params: Promise<{ id: string }>;
@@ -7,22 +8,22 @@ interface UserOrderDetailsPageProps {
 
 async function UserOrderDetailsContent({ params }: UserOrderDetailsPageProps) {
   const { id } = await params;
-
-  return (
-    <RoutePlaceholder
-      section="User Dashboard"
-      title="Order Details"
-      description="View order timeline, payment status, seller details, and post-delivery actions."
-      route={`/dashboard/user/orders/${id}`}
-    />
-  );
+  return <UserOrderDetailsView orderId={id} />;
 }
 
 export default function UserOrderDetailsPage({
   params,
 }: UserOrderDetailsPageProps) {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <Skeleton className="h-8 w-36" />
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </div>
+      }
+    >
       <UserOrderDetailsContent params={params} />
     </Suspense>
   );
