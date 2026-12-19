@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { UserOverviewView } from "@/components/dashboard/user/UserOverviewView";
 
 export default function UserDashboardPage() {
-  return (
-    <RoutePlaceholder
-      section="User Dashboard"
-      title="User Dashboard"
-      description="Overview of orders placed, total spent, wishlist count, recent orders, and reviews."
-      route="/dashboard/user"
-    />
-  );
+  return <UserOverviewView />;
 }
