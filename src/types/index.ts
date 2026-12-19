@@ -73,3 +73,57 @@ export interface Listing {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface Order {
+  _id: string;
+  buyerId: string;
+  sellerId: string;
+  listingId: string;
+  amount: number;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  shippingAddress: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentRecord {
+  _id: string;
+  orderId: string;
+  transactionId: string;
+  amount: number;
+  method: string;
+  status: PaymentStatus;
+  gatewayResponse?: Record<string, unknown>;
+  createdAt: string;
+  order?: Order;
+}
+
+export interface Review {
+  _id: string;
+  orderId: string;
+  reviewerId: string;
+  sellerId: string;
+  listingId: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface RatingSummary {
+  averageRating: number;
+  totalReviews: number;
+  reviews: Review[];
+}
+
+export interface SellerApplication {
+  _id: string;
+  userId: string;
+  businessName: string;
+  businessDescription: string;
+  nidOrDocument: string;
+  status: SellerStatus;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  createdAt: string;
+}
