@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { BechedawAssistant } from "@/components/ai/BechedawAssistant";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import "./globals.css";
 
@@ -32,6 +33,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           {children}
+          <BechedawAssistant />
           <Toaster position="top-right" richColors closeButton />
         </AuthProvider>
       </body>
