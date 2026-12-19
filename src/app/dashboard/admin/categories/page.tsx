@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { AdminCategoriesView } from "@/components/dashboard/admin/AdminCategoriesView";
 
 export default function AdminCategoriesPage() {
-  return (
-    <RoutePlaceholder
-      section="Admin Dashboard"
-      title="Manage Categories"
-      description="Create, edit, and safely manage marketplace categories."
-      route="/dashboard/admin/categories"
-    />
-  );
+  return <AdminCategoriesView />;
 }
