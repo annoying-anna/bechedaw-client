@@ -1,12 +1,5 @@
-import { RoutePlaceholder } from "@/components/shared/RoutePlaceholder";
+import { AdminUsersView } from "@/components/dashboard/admin/AdminUsersView";
 
 export default function AdminUsersPage() {
-  return (
-    <RoutePlaceholder
-      section="Admin Dashboard"
-      title="Manage Users"
-      description="Search users, view order history, ban/unban, and promote users to sellers."
-      route="/dashboard/admin/users"
-    />
-  );
+  return <AdminUsersView />;
 }
