@@ -41,6 +41,14 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
+const CHIP_TONES = [
+  "bg-sunflower text-ink",
+  "bg-sky text-ink",
+  "bg-tomato text-ink",
+  "bg-leaf text-paper",
+  "bg-paper text-ink",
+];
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -109,12 +117,12 @@ export function Navbar() {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-40 w-full border-b-2 border-ink bg-paper">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <BrandLogo />
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-1.5 lg:flex">
           {NAV_LINKS.map((link) => {
             const isActive =
               link.href === "/"
@@ -125,10 +133,10 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "rounded-[12px] border-2 px-3 py-1.5 text-sm font-bold transition-all",
                   isActive
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "border-ink bg-sunflower text-ink shadow-[2px_2px_0px_#14110F]"
+                    : "border-transparent text-ink hover:border-ink hover:bg-muted"
                 )}
               >
                 {link.label}
@@ -140,7 +148,7 @@ export function Navbar() {
         {/* Desktop Search + Auth */}
         <div className="hidden items-center gap-3 md:flex">
           <form onSubmit={handleSearch} className="relative w-52 lg:w-60">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink" />
             <Input
               type="search"
               value={searchTerm}
@@ -152,108 +160,108 @@ export function Navbar() {
           </form>
 
           {isLoading ? (
-            <div className="h-9 w-24 animate-pulse rounded-md bg-muted" />
+            <div className="h-9 w-24 animate-pulse rounded-[12px] border-2 border-ink/30 bg-muted" />
           ) : user ? (
             <div className="flex items-center gap-2">
               <NotificationBell />
               <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-2.5 text-sm font-medium transition-colors hover:bg-muted"
-                aria-expanded={menuOpen}
-                aria-haspopup="menu"
-              >
-                {avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={avatarUrl}
-                    alt={user.name}
-                    className="h-7 w-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                    {initials}
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                  className="flex items-center gap-2 rounded-[12px] border-2 border-ink bg-card py-1 pl-1 pr-2.5 text-sm font-bold text-ink shadow-[3px_3px_0px_#14110F] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#14110F]"
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                >
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={avatarUrl}
+                      alt={user.name}
+                      className="h-7 w-7 rounded-[8px] border border-ink object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-ink bg-sunflower text-xs font-extrabold text-ink">
+                      {initials}
+                    </span>
+                  )}
+                  <span className="max-w-[96px] truncate text-ink">
+                    {user.name.split(" ")[0]}
                   </span>
-                )}
-                <span className="max-w-[96px] truncate text-foreground">
-                  {user.name.split(" ")[0]}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
+                  <ChevronDown className="h-3.5 w-3.5 text-ink" />
+                </button>
 
-              <AnimatePresence>
-                {menuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={{ duration: 0.14 }}
-                    role="menu"
-                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
-                  >
-                    <div className="border-b border-border px-3 py-2">
-                      <p className="truncate text-sm font-semibold">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {user.email}
-                      </p>
-                    </div>
-                    <div className="mt-1 space-y-0.5">
-                      <Link
-                        href={getDashboardPathByRole(user.role)}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
-                      >
-                        <LayoutDashboard className="h-4 w-4 text-primary" />
-                        Dashboard
-                      </Link>
-                      {user.role === "seller" && (
+                <AnimatePresence>
+                  {menuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                      transition={{ duration: 0.14 }}
+                      role="menu"
+                      className="absolute right-0 mt-2 w-56 overflow-hidden rounded-[12px] border-2 border-ink bg-card p-1.5 text-ink shadow-[4px_4px_0px_#14110F]"
+                    >
+                      <div className="border-b-2 border-ink/20 px-3 py-2">
+                        <p className="truncate text-sm font-bold">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {user.email}
+                        </p>
+                      </div>
+                      <div className="mt-1 space-y-0.5">
                         <Link
-                          href="/dashboard/seller/listings"
+                          href={getDashboardPathByRole(user.role)}
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
+                          className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold transition-colors hover:bg-sunflower/40"
                         >
-                          <Package className="h-4 w-4 text-primary" />
-                          My Listings
+                          <LayoutDashboard className="h-4 w-4 text-tomato" />
+                          Dashboard
                         </Link>
-                      )}
-                      <Link
-                        href={getOrdersPathByRole(user.role)}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
-                      >
-                        <ShoppingCart className="h-4 w-4 text-primary" />
-                        My Orders
-                      </Link>
-                      <Link
-                        href={getProfilePathByRole(user.role)}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
-                      >
-                        <Settings className="h-4 w-4 text-primary" />
-                        Profile Settings
-                      </Link>
-                    </div>
-                    <div className="mt-1 border-t border-border pt-1">
-                      <button
-                        type="button"
-                        onClick={() => void handleLogout()}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-destructive transition-colors hover:bg-destructive/10"
-                      >
-                        <LogOut className="h-4 w-4" />
-                        Logout
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                        {user.role === "seller" && (
+                          <Link
+                            href="/dashboard/seller/listings"
+                            onClick={() => setMenuOpen(false)}
+                            className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold transition-colors hover:bg-sunflower/40"
+                          >
+                            <Package className="h-4 w-4 text-tomato" />
+                            My Listings
+                          </Link>
+                        )}
+                        <Link
+                          href={getOrdersPathByRole(user.role)}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold transition-colors hover:bg-sunflower/40"
+                        >
+                          <ShoppingCart className="h-4 w-4 text-tomato" />
+                          My Orders
+                        </Link>
+                        <Link
+                          href={getProfilePathByRole(user.role)}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold transition-colors hover:bg-sunflower/40"
+                        >
+                          <Settings className="h-4 w-4 text-tomato" />
+                          Profile Settings
+                        </Link>
+                      </div>
+                      <div className="mt-1 border-t-2 border-ink/20 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => void handleLogout()}
+                          className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-bold text-tomato transition-colors hover:bg-tomato/15"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          Logout
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Button asChild variant="ghost" size="sm">
+            <div className="flex items-center gap-2.5">
+              <Button asChild variant="outline" size="sm">
                 <Link href="/login">Login</Link>
               </Button>
               <Button asChild size="sm">
@@ -268,7 +276,7 @@ export function Navbar() {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-muted lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-[12px] border-2 border-ink bg-card text-ink shadow-[3px_3px_0px_#14110F] transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none lg:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" />
@@ -280,36 +288,37 @@ export function Navbar() {
 
       {/* Horizontal Category Strip */}
       {categories.length > 0 && (
-        <div className="border-t border-border/60 bg-card/70">
+        <div className="border-t-2 border-ink bg-muted">
           <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 text-xs sm:px-6 lg:px-8">
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold uppercase tracking-wider text-muted-foreground">
-              <Tag className="h-3.5 w-3.5 text-accent" />
+            <span className="inline-flex shrink-0 items-center gap-1 font-display font-extrabold uppercase tracking-wider text-ink">
+              <Tag className="h-3.5 w-3.5 text-tomato" />
               Categories:
             </span>
             <Link
               href="/listings"
               className={cn(
-                "shrink-0 rounded-full px-3 py-1 font-medium transition-colors",
+                "shrink-0 rounded-[10px] border-2 border-ink px-3 py-1 font-bold transition-all hover:-translate-y-0.5",
                 pathname === "/listings"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
+                  ? "bg-ink text-paper shadow-[2px_2px_0px_#FFB703]"
+                  : "bg-paper text-ink shadow-[2px_2px_0px_#14110F]"
               )}
             >
               All Items
             </Link>
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const slug = slugifyCategory(cat.name);
               const href = `/categories/${slug}`;
               const active = pathname === href;
+              const tone = CHIP_TONES[idx % CHIP_TONES.length];
               return (
                 <Link
                   key={cat._id}
                   href={href}
                   className={cn(
-                    "shrink-0 rounded-full px-3 py-1 font-medium transition-colors",
+                    "shrink-0 rounded-[10px] border-2 border-ink px-3 py-1 font-bold transition-all hover:-translate-y-0.5",
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
+                      ? "bg-ink text-paper shadow-[2px_2px_0px_#FFB703]"
+                      : cn(tone, "shadow-[2px_2px_0px_#14110F]")
                   )}
                 >
                   {cat.name}
@@ -328,11 +337,11 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-border bg-background lg:hidden"
+            className="overflow-hidden border-t-2 border-ink bg-paper lg:hidden"
           >
             <div className="space-y-4 px-4 py-4">
               <form onSubmit={handleSearch} className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink" />
                 <Input
                   type="search"
                   value={searchTerm}
@@ -342,7 +351,7 @@ export function Navbar() {
                 />
               </form>
 
-              <nav className="flex flex-col gap-1">
+              <nav className="flex flex-col gap-1.5">
                 {NAV_LINKS.map((link) => {
                   const isActive =
                     link.href === "/"
@@ -354,10 +363,10 @@ export function Navbar() {
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "rounded-lg px-3 py-2 text-sm font-medium",
+                        "rounded-[12px] border-2 px-3 py-2 text-sm font-bold",
                         isActive
-                          ? "bg-primary/10 text-primary"
-                          : "text-foreground hover:bg-muted"
+                          ? "border-ink bg-sunflower text-ink shadow-[2px_2px_0px_#14110F]"
+                          : "border-transparent text-ink hover:border-ink hover:bg-muted"
                       )}
                     >
                       {link.label}
@@ -366,15 +375,15 @@ export function Navbar() {
                 })}
               </nav>
 
-              <div className="border-t border-border pt-3">
+              <div className="border-t-2 border-ink/20 pt-3">
                 {user ? (
                   <div className="space-y-1">
                     <div className="mb-2 flex items-center gap-2.5 px-2">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border-2 border-ink bg-sunflower text-ink">
                         <UserIcon className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">
+                        <p className="truncate text-sm font-bold">
                           {user.name}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
@@ -385,48 +394,48 @@ export function Navbar() {
                     <Link
                       href={getDashboardPathByRole(user.role)}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                      className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold hover:bg-sunflower/40"
                     >
-                      <LayoutDashboard className="h-4 w-4 text-primary" />
+                      <LayoutDashboard className="h-4 w-4 text-tomato" />
                       Dashboard
                     </Link>
                     {user.role === "seller" && (
                       <Link
                         href="/dashboard/seller/listings"
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                        className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold hover:bg-sunflower/40"
                       >
-                        <Package className="h-4 w-4 text-primary" />
+                        <Package className="h-4 w-4 text-tomato" />
                         My Listings
                       </Link>
                     )}
                     <Link
                       href={getOrdersPathByRole(user.role)}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                      className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold hover:bg-sunflower/40"
                     >
-                      <ShoppingCart className="h-4 w-4 text-primary" />
+                      <ShoppingCart className="h-4 w-4 text-tomato" />
                       My Orders
                     </Link>
                     <Link
                       href={getProfilePathByRole(user.role)}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"
+                      className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold hover:bg-sunflower/40"
                     >
-                      <Settings className="h-4 w-4 text-primary" />
+                      <Settings className="h-4 w-4 text-tomato" />
                       Profile Settings
                     </Link>
                     <button
                       type="button"
                       onClick={() => void handleLogout()}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
+                      className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-bold text-tomato hover:bg-tomato/15"
                     >
                       <LogOut className="h-4 w-4" />
                       Logout
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <Button asChild variant="outline">
                       <Link href="/login" onClick={() => setMobileOpen(false)}>
                         Login
