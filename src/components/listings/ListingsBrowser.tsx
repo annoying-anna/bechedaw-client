@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ListingCard, ListingCardSkeleton } from "@/components/shared/ListingCard";
+import {
+  BazaarEmptyState,
+  BazaarErrorState,
+} from "@/components/shared/BazaarStates";
 import { formatBDT, formatConditionLabel, slugifyCategory } from "@/lib/format";
 import { apiFetch } from "@/services/api";
 import type { Category, Listing, ListingCondition } from "@/types";
@@ -377,40 +381,30 @@ export function ListingsBrowser({
             ))}
           </div>
         ) : errorMsg ? (
-          <Card className="flex flex-col items-center justify-center gap-3 border-dashed px-6 py-16 text-center">
-            <PackageSearch className="h-8 w-8 text-muted-foreground" />
-            <h3 className="text-base font-semibold text-foreground">
-              Unable to load listings
-            </h3>
-            <p className="max-w-md text-sm text-muted-foreground">{errorMsg}</p>
-            <Button variant="outline" size="sm" onClick={handleClearFilters}>
-              Reset View
-            </Button>
-          </Card>
+          <BazaarErrorState
+            title="Unable to load listings"
+            message={errorMsg}
+            onRetry={handleClearFilters}
+            retryLabel="Retry"
+          />
         ) : listings.length === 0 ? (
-          <Card className="flex flex-col items-center justify-center gap-3 border-dashed px-6 py-16 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <PackageSearch className="h-6 w-6" />
-            </span>
-            <h3 className="text-base font-semibold text-foreground">
-              No matching listings found
-            </h3>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Try widening your price range, clearing the search keywords, or
-              checking another category.
-            </p>
-            {activeChips.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleClearFilters}
-                className="gap-1.5"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Clear All Filters
-              </Button>
-            )}
-          </Card>
+          <BazaarEmptyState
+            title="No matching listings found"
+            description="Try widening your price range, clearing the search keywords, or checking another category."
+            action={
+              activeChips.length > 0 ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearFilters}
+                  className="gap-1.5"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Clear All Filters
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">

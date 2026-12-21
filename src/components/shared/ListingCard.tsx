@@ -36,10 +36,10 @@ export function ListingCard({ listing, categoryName }: ListingCardProps) {
   const coverImage = listing.images?.[0];
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden border-border/80 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+    <Card className="group flex h-full flex-col overflow-hidden bg-card transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-1 hover:shadow-[6px_6px_0px_#14110F]">
       <Link
         href={`/listings/${listing._id}`}
-        className="relative block aspect-[4/3] w-full overflow-hidden bg-muted"
+        className="relative block aspect-[4/3] w-full overflow-hidden border-b-2 border-ink bg-muted"
       >
         {coverImage && !imgError ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -58,27 +58,26 @@ export function ListingCard({ listing, categoryName }: ListingCardProps) {
           <Badge variant={getConditionVariant(listing.condition)}>
             {formatConditionLabel(listing.condition)}
           </Badge>
-          {listing.isFeatured && (
-            <Badge className="bg-accent text-accent-foreground hover:bg-accent">
-              Featured
-            </Badge>
-          )}
+          {listing.isFeatured && <Badge variant="warning">Featured</Badge>}
         </div>
       </Link>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <Badge variant="outline" className="max-w-[65%] truncate text-[11px]">
+          <Badge
+            variant="outline"
+            className="max-w-[55%] rotate-0 truncate text-[11px]"
+          >
             {categoryName || "Marketplace"}
           </Badge>
-          <span className="truncate text-base font-bold text-primary">
+          <span className="truncate font-display text-xl font-extrabold tracking-tight text-ink">
             {formatBDT(listing.price)}
           </span>
         </div>
 
         <div className="space-y-1.5">
           <Link href={`/listings/${listing._id}`}>
-            <h3 className="line-clamp-1 text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+            <h3 className="line-clamp-1 font-display text-base font-bold tracking-tight text-ink transition-colors group-hover:text-tomato">
               {listing.title}
             </h3>
           </Link>
@@ -88,12 +87,12 @@ export function ListingCard({ listing, categoryName }: ListingCardProps) {
         </div>
 
         <div className="mt-auto space-y-3 pt-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/80" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-tomato" />
             <span className="truncate">{listing.location}</span>
           </div>
 
-          <Button asChild size="sm" className="w-full">
+          <Button asChild size="sm" className="w-full gap-1.5">
             <Link href={`/listings/${listing._id}`}>
               View Details
               <ArrowRight className="h-3.5 w-3.5" />
@@ -107,12 +106,12 @@ export function ListingCard({ listing, categoryName }: ListingCardProps) {
 
 export function ListingCardSkeleton() {
   return (
-    <Card className="flex h-full flex-col overflow-hidden border-border/80">
-      <Skeleton className="aspect-[4/3] w-full rounded-none" />
+    <Card className="flex h-full flex-col overflow-hidden bg-card">
+      <Skeleton className="aspect-[4/3] w-full rounded-none border-0 border-b-2 border-ink/20" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <Skeleton className="h-5 w-20 rounded-full" />
           <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-6 w-24" />
         </div>
         <Skeleton className="h-5 w-3/4" />
         <div className="space-y-1.5">
@@ -121,7 +120,7 @@ export function ListingCardSkeleton() {
         </div>
         <div className="mt-auto space-y-3 pt-2">
           <Skeleton className="h-3.5 w-28" />
-          <Skeleton className="h-9 w-full rounded-md" />
+          <Skeleton className="h-9 w-full" />
         </div>
       </div>
     </Card>
