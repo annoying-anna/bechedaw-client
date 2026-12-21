@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: "Browse Listings",
   description:
     "Search, filter, and sort verified pre-owned electronics, furniture, vehicles, books, fashion, and home appliances on Bechedaw.com.",
+  openGraph: {
+    title: "Browse Listings | Bechedaw.com",
+    description:
+      "Search, filter, and sort verified pre-owned electronics, furniture, vehicles, books, fashion, and home appliances on Bechedaw.com.",
+  },
 };
 
 function BrowseFallback() {

@@ -119,7 +119,13 @@ export function RegisterForm() {
         return;
       }
 
-      await refreshSession();
+      const profile = await refreshSession();
+
+      if (!profile) {
+        toast.success("Account created successfully! Please sign in.");
+        router.push("/login");
+        return;
+      }
 
       if (parsed.data.role === "seller") {
         toast.info(

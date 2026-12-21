@@ -48,7 +48,7 @@ function StarRow({ rating }: { rating: number }) {
 
 export function ListingDetailsView({ id }: ListingDetailsViewProps) {
   const router = useRouter();
-  const { user, refreshSession } = useAuth();
+  const { user, isLoading: authLoading, refreshSession } = useAuth();
 
   const [listing, setListing] = useState<Listing | null>(null);
   const [categoryName, setCategoryName] = useState<string>("");
@@ -68,12 +68,14 @@ export function ListingDetailsView({ id }: ListingDetailsViewProps) {
   const [isWishlisted, setIsWishlisted] = useState(false);
 
   const currentUserId = user?._id || user?.id || "";
+  const isAuthenticated = Boolean(currentUserId);
 
   useEffect(() => {
     setIsWishlisted(Boolean(user?.wishlist?.includes(id)));
   }, [id, user?.wishlist]);
 
   useEffect(() => {
+    if (authLoading) return;
     let active = true;
 
     async function load() {
@@ -81,7 +83,7 @@ export function ListingDetailsView({ id }: ListingDetailsViewProps) {
       setErrorMsg(null);
       try {
         const [listingRes, catsRes] = await Promise.all([
-          apiFetch<Listing>(`/listings/${id}`, { auth: true }),
+          apiFetch<Listing>(`/listings/${id}`, { auth: isAuthenticated }),
           apiFetch<Category[]>("/categories").catch(() => ({ data: [] as Category[] })),
         ]);
 
@@ -127,7 +129,7 @@ export function ListingDetailsView({ id }: ListingDetailsViewProps) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [authLoading, id, isAuthenticated]);
 
   const handleToggleWishlist = async () => {
     if (!user) {
