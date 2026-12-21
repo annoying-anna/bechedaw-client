@@ -4,8 +4,9 @@
 > Modern Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + ShadCN UI + Framer Motion frontend for buying and selling verified second-hand goods safely.
 
 ## Live URLs
-- **Live Site URL:** `<paste-deployed-client-url-here>`
-- **Server API URL:** `<paste-deployed-server-url-here>`
+- **Live Site URL:** https://bechedaw-client-pi.vercel.app
+- **Server API URL:** https://bechedaw-server-8p7d.onrender.com
+- **Server Health Check:** https://bechedaw-server-8p7d.onrender.com/api/health
 
 ## Purpose
 Bechedaw.com replaces fragmented, unverified social-media buy-and-sell groups with a structured, moderated community marketplace offering verified sellers, advanced search/filtering, secure Stripe payments, role-based dashboards, verified buyer reviews, and an AI shopping assistant.
@@ -24,14 +25,18 @@ Bechedaw.com replaces fragmented, unverified social-media buy-and-sell groups wi
 - **In-App Notifications** — Authenticated `NotificationBell` dropdown in both `Navbar` and `DashboardShell`.
 - **Cloudinary File Uploads** — Reusable `ImageUploadInput` supporting URLs or direct PNG/JPEG/WEBP/PDF uploads.
 
-## Test Credentials (Dev Seed Defaults)
-After seeding the backend (`npm run seed` in `bechedaw-server`), use:
+## Test Credentials (Seeded Accounts)
+Seeded on the backend (`npm run seed` in `bechedaw-server`):
 
 | Role | Email | Password | Dashboard Route |
 | --- | --- | --- | --- |
-| **Admin** | `admin@bechedaw.com` | `Admin123` | `/dashboard/admin` |
-| **Approved Seller** | `seller@bechedaw.com` | `Seller123` | `/dashboard/seller` |
-| **Buyer (`user`)** | `buyer@bechedaw.com` | `Buyer123` | `/dashboard/user` |
+| **Admin** | `admin@bechedaw.com` | `AdminPassword123!` | `/dashboard/admin` |
+| **Approved Seller** | `seller@bechedaw.com` | `SellerPassword123!` | `/dashboard/seller` |
+| **Buyer (`user`)** | `buyer@bechedaw.com` | `BuyerPassword123!` | `/dashboard/user` |
+
+## Deployment (Vercel)
+- **Host:** Vercel (`bechedaw-client`, Framework Preset: Next.js, Root Directory: `./`)
+- **Env Vars:** `BACKEND_URL=https://bechedaw-server-8p7d.onrender.com`, `NEXT_PUBLIC_API_URL=/api`, and `NEXT_PUBLIC_BETTER_AUTH_URL` intentionally left empty so BetterAuth cookies remain first-party via the Next.js `/api/:path*` rewrite.
 
 ## Environment Variables
 Copy `.env.example` to `.env.local` and configure:
