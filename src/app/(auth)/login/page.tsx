@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: "Sign in to your Bechedaw.com buyer, seller, or admin account.",
+};
 
 export default function LoginPage() {
   return (

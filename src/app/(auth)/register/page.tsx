@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  description:
+    "Register on Bechedaw.com as a buyer or apply as a verified seller.",
+};
 
 export default function RegisterPage() {
   return (

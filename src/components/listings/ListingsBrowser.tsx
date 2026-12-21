@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PackageSearch, RotateCcw } from "lucide-react";
+import { PackageSearch, RotateCcw, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { ListingCard, ListingCardSkeleton } from "@/components/shared/ListingCard";
-import { slugifyCategory } from "@/lib/format";
+import { formatBDT, formatConditionLabel, slugifyCategory } from "@/lib/format";
 import { apiFetch } from "@/services/api";
-import type { Category, Listing } from "@/types";
+import type { Category, Listing, ListingCondition } from "@/types";
 import { ListingFilters, type ListingFilterValues } from "./ListingFilters";
 import { PaginationControls } from "./PaginationControls";
 
@@ -26,6 +27,8 @@ const SORT_OPTIONS = [
   { value: "popular", label: "Most Popular" },
 ] as const;
 
+const LIMIT_OPTIONS = [12, 24, 36] as const;
+
 export function ListingsBrowser({
   lockedCategorySlug,
   hideCategoryFilter = false,
@@ -39,12 +42,6 @@ export function ListingsBrowser({
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [meta, setMeta] = useState({
-    page: 1,
-    limit: pageSize,
-    total: 0,
-    totalPages: 1,
-  });
 
   const filters: ListingFilterValues = useMemo(
     () => ({
@@ -54,12 +51,31 @@ export function ListingsBrowser({
       maxPrice: searchParams.get("maxPrice") || "",
       condition: searchParams.get("condition") || "",
       location: searchParams.get("location") || "",
+      isFeatured: searchParams.get("isFeatured") === "true",
     }),
     [lockedCategorySlug, searchParams]
   );
 
+  const [topSearch, setTopSearch] = useState(filters.search);
+
+  useEffect(() => {
+    setTopSearch(filters.search);
+  }, [filters.search]);
+
   const sort = searchParams.get("sort") || "newest";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const limitParam = Number(searchParams.get("limit"));
+  const limit =
+    Number.isFinite(limitParam) && limitParam >= 1 && limitParam <= 50
+      ? limitParam
+      : pageSize;
+
+  const [meta, setMeta] = useState({
+    page,
+    limit,
+    total: 0,
+    totalPages: 1,
+  });
 
   useEffect(() => {
     let active = true;
@@ -91,9 +107,10 @@ export function ListingsBrowser({
       if (filters.maxPrice) query.set("maxPrice", filters.maxPrice);
       if (filters.condition) query.set("condition", filters.condition);
       if (filters.location) query.set("location", filters.location);
+      if (filters.isFeatured) query.set("isFeatured", "true");
       query.set("sort", sort);
       query.set("page", String(page));
-      query.set("limit", String(pageSize));
+      query.set("limit", String(limit));
 
       try {
         const res = await apiFetch<Listing[]>(`/listings?${query.toString()}`);
@@ -101,7 +118,7 @@ export function ListingsBrowser({
         setListings(Array.isArray(res.data) ? res.data : []);
         setMeta({
           page: res.meta?.page ?? page,
-          limit: res.meta?.limit ?? pageSize,
+          limit: res.meta?.limit ?? limit,
           total: res.meta?.total ?? 0,
           totalPages: res.meta?.totalPages ?? 1,
         });
@@ -122,7 +139,7 @@ export function ListingsBrowser({
     return () => {
       active = false;
     };
-  }, [filters, page, pageSize, sort]);
+  }, [filters, limit, page, sort]);
 
   const updateUrl = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -135,10 +152,14 @@ export function ListingsBrowser({
           params.delete(key);
         }
       }
+      // Keep page and limit in URL query string for refresh & sharing
+      if (!params.has("page")) params.set("page", String(page));
+      if (!params.has("limit")) params.set("limit", String(limit));
+
       const qs = params.toString();
       router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: true });
     },
-    [lockedCategorySlug, pathname, router, searchParams]
+    [limit, lockedCategorySlug, page, pathname, router, searchParams]
   );
 
   const handleApplyFilters = (next: ListingFilterValues) => {
@@ -149,12 +170,19 @@ export function ListingsBrowser({
       maxPrice: next.maxPrice,
       condition: next.condition,
       location: next.location,
+      isFeatured: next.isFeatured ? "true" : undefined,
       page: "1",
+      limit: String(limit),
     });
   };
 
+  const handleTopSearchSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    updateUrl({ search: topSearch, page: "1", limit: String(limit) });
+  };
+
   const handleClearFilters = () => {
-    router.push(pathname, { scroll: true });
+    router.push(`${pathname}?page=1&limit=${limit}`, { scroll: true });
   };
 
   const categoryNameById = useMemo(() => {
@@ -166,20 +194,49 @@ export function ListingsBrowser({
     return map;
   }, [categories]);
 
-  const activeFilterCount = [
-    filters.search,
-    !hideCategoryFilter ? filters.category : "",
-    filters.minPrice,
-    filters.maxPrice,
-    filters.condition,
-    filters.location,
-  ].filter(Boolean).length;
+  const activeChips: Array<{ key: string; label: string }> = [];
+  if (filters.search) {
+    activeChips.push({ key: "search", label: `Search: "${filters.search}"` });
+  }
+  if (!hideCategoryFilter && filters.category) {
+    activeChips.push({
+      key: "category",
+      label: `Category: ${categoryNameById.get(filters.category) || filters.category}`,
+    });
+  }
+  if (filters.minPrice) {
+    activeChips.push({
+      key: "minPrice",
+      label: `Min: ${formatBDT(Number(filters.minPrice))}`,
+    });
+  }
+  if (filters.maxPrice) {
+    activeChips.push({
+      key: "maxPrice",
+      label: `Max: ${formatBDT(Number(filters.maxPrice))}`,
+    });
+  }
+  if (filters.condition) {
+    activeChips.push({
+      key: "condition",
+      label: `Condition: ${formatConditionLabel(filters.condition as ListingCondition)}`,
+    });
+  }
+  if (filters.location) {
+    activeChips.push({
+      key: "location",
+      label: `Location: ${filters.location}`,
+    });
+  }
+  if (filters.isFeatured) {
+    activeChips.push({ key: "isFeatured", label: "Featured Only" });
+  }
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Desktop Sidebar */}
+      {/* Desktop Left Filter Sidebar */}
       <aside className="hidden lg:col-span-3 lg:block">
-        <div className="sticky top-24">
+        <div className="sticky top-28">
           <ListingFilters
             values={filters}
             categories={categories}
@@ -191,60 +248,126 @@ export function ListingsBrowser({
       </aside>
 
       {/* Main Results */}
-      <div className="space-y-5 lg:col-span-9">
-        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Mobile Filter Trigger */}
-            <div className="lg:hidden">
-              <ListingFilters
-                values={filters}
-                categories={categories}
-                hideCategoryFilter={hideCategoryFilter}
-                idPrefix="mobile"
-                onApply={handleApplyFilters}
-                onClear={handleClearFilters}
-              />
+      <div className="space-y-4 lg:col-span-9">
+        {/* Top Bar: Search, Count, Sort & Limit */}
+        <Card className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Mobile Bottom Drawer Trigger */}
+              <div className="lg:hidden">
+                <ListingFilters
+                  values={filters}
+                  categories={categories}
+                  hideCategoryFilter={hideCategoryFilter}
+                  idPrefix="mobile"
+                  onApply={handleApplyFilters}
+                  onClear={handleClearFilters}
+                />
+              </div>
+
+              <p className="text-sm font-medium text-foreground">
+                {loading ? (
+                  "Loading listings..."
+                ) : (
+                  <>
+                    <span className="font-bold text-primary">{meta.total}</span>{" "}
+                    {meta.total === 1 ? "listing" : "listings"} found
+                  </>
+                )}
+              </p>
             </div>
 
-            <p className="text-sm font-medium text-foreground">
-              {loading ? (
-                "Loading listings..."
-              ) : (
-                <>
-                  <span className="font-bold text-primary">{meta.total}</span>{" "}
-                  {meta.total === 1 ? "listing" : "listings"} found
-                </>
-              )}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <form
+                onSubmit={handleTopSearchSubmit}
+                className="relative w-48 sm:w-56"
+              >
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  value={topSearch}
+                  onChange={(e) => setTopSearch(e.target.value)}
+                  placeholder="Search listings..."
+                  aria-label="Search listings"
+                  className="h-9 pl-9 text-sm"
+                />
+              </form>
 
-            {activeFilterCount > 0 && (
-              <Badge variant="info">
-                {activeFilterCount} active{" "}
-                {activeFilterCount === 1 ? "filter" : "filters"}
-              </Badge>
-            )}
+              <select
+                id="listings-sort"
+                aria-label="Sort listings"
+                value={sort}
+                onChange={(e) =>
+                  updateUrl({
+                    sort: e.target.value,
+                    page: "1",
+                    limit: String(limit),
+                  })
+                }
+                className="h-9 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                id="listings-limit"
+                aria-label="Results per page"
+                value={String(limit)}
+                onChange={(e) =>
+                  updateUrl({ limit: e.target.value, page: "1" })
+                }
+                className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {LIMIT_OPTIONS.map((opt) => (
+                  <option key={opt} value={String(opt)}>
+                    {opt} / page
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="listings-sort"
-              className="hidden text-xs font-medium text-muted-foreground sm:inline"
-            >
-              Sort by
-            </label>
-            <select
-              id="listings-sort"
-              value={sort}
-              onChange={(e) => updateUrl({ sort: e.target.value, page: "1" })}
-              className="h-9 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
+          {/* Active Filter Chips */}
+          {activeChips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <span className="text-xs font-medium text-muted-foreground">
+                Active filters:
+              </span>
+              {activeChips.map((chip) => (
+                <Badge
+                  key={chip.key}
+                  variant="secondary"
+                  className="gap-1.5 py-1 pl-2.5 pr-1.5 text-xs"
+                >
+                  <span>{chip.label}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateUrl({ [chip.key]: undefined, page: "1" })
+                    }
+                    aria-label={`Remove ${chip.label}`}
+                    className="rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </Badge>
               ))}
-            </select>
-          </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleClearFilters}
+                className="h-7 gap-1 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Clear all
+              </Button>
+            </div>
+          )}
         </Card>
 
         {loading ? (
@@ -276,7 +399,7 @@ export function ListingsBrowser({
               Try widening your price range, clearing the search keywords, or
               checking another category.
             </p>
-            {activeFilterCount > 0 && (
+            {activeChips.length > 0 && (
               <Button
                 variant="outline"
                 size="sm"
@@ -303,7 +426,7 @@ export function ListingsBrowser({
               page={meta.page}
               totalPages={meta.totalPages}
               onPageChange={(nextPage) =>
-                updateUrl({ page: String(nextPage) })
+                updateUrl({ page: String(nextPage), limit: String(limit) })
               }
             />
           </>

@@ -59,7 +59,7 @@ export function ListingCard({ listing, categoryName }: ListingCardProps) {
             {formatConditionLabel(listing.condition)}
           </Badge>
           {listing.isFeatured && (
-            <Badge className="bg-amber-500 text-slate-950 hover:bg-amber-500">
+            <Badge className="bg-accent text-accent-foreground hover:bg-accent">
               Featured
             </Badge>
           )}

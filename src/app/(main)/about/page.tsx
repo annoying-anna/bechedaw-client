@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "About Us",
+  description:
+    "Learn how Bechedaw.com builds trust in pre-owned commerce through verified sellers, moderated listings, and Stripe checkout.",
+};
 import {
   ArrowRight,
   CheckCircle2,

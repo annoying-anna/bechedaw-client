@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions",
+  description:
+    "Marketplace terms, buyer protection, seller verification rules, and Stripe refund policies for Bechedaw.com.",
+};
 
 const SECTIONS = [
   {

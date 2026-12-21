@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ListingCardSkeleton } from "@/components/shared/ListingCard";
 import { ListingsBrowser } from "@/components/listings/ListingsBrowser";
+
+export const metadata: Metadata = {
+  title: "Browse Listings",
+  description:
+    "Search, filter, and sort verified pre-owned electronics, furniture, vehicles, books, fashion, and home appliances on Bechedaw.com.",
+};
 
 function BrowseFallback() {
   return (

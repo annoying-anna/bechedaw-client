@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { RotateCcw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ export interface ListingFilterValues {
   maxPrice: string;
   condition: string;
   location: string;
+  isFeatured: boolean;
 }
 
 interface ListingFiltersProps {
@@ -167,7 +168,26 @@ export function ListingFilters({
         />
       </div>
 
-      <div className="flex flex-col gap-2 pt-2">
+      <label
+        htmlFor={`${idPrefix}-filter-featured`}
+        className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-secondary/40 px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40"
+      >
+        <span className="inline-flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-accent" />
+          Featured Only
+        </span>
+        <input
+          id={`${idPrefix}-filter-featured`}
+          type="checkbox"
+          checked={draft.isFeatured}
+          onChange={(e) =>
+            setDraft({ ...draft, isFeatured: e.target.checked })
+          }
+          className="h-4 w-4 rounded border-input accent-primary"
+        />
+      </label>
+
+      <div className="flex flex-col gap-2 pt-1">
         <Button type="submit" className="w-full">
           Apply Filters
         </Button>
@@ -210,15 +230,22 @@ export function ListingFilters({
         {filterForm}
       </Card>
 
-      {/* Mobile Drawer Overlay */}
+      {/* Mobile Bottom Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/50 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Filter listings"
         >
-          <div className="flex h-full w-full max-w-xs flex-col overflow-y-auto bg-background p-5 shadow-xl">
+          <button
+            type="button"
+            aria-label="Close filters backdrop"
+            className="flex-1"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border-t border-border bg-background p-5 shadow-2xl">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted" />
             <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="h-4 w-4 text-primary" />

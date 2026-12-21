@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description:
+    "Reach out to Bechedaw.com support for help with orders, seller verification, or listing moderation.",
+};
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ContactForm } from "@/components/contact/ContactForm";

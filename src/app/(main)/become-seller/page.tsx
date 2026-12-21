@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { BecomeSellerView } from "@/components/seller/BecomeSellerView";
+
+export const metadata: Metadata = {
+  title: "Become a Seller",
+  description:
+    "Apply for a verified seller account on Bechedaw.com to list pre-owned items and manage sales.",
+};
 
 export default function BecomeSellerPage() {
   return (

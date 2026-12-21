@@ -80,29 +80,29 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-3 pt-1">
               <a
-                href="https://x.com"
+                href="https://x.com/bechedaw"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Follow Bechedaw.com on X"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
               >
                 <XSocialIcon className="h-4 w-4" />
               </a>
               <a
-                href="https://facebook.com"
+                href="https://facebook.com/bechedaw"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Follow Bechedaw.com on Facebook"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
               <a
-                href="https://instagram.com"
+                href="https://instagram.com/bechedaw"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Follow Bechedaw.com on Instagram"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>

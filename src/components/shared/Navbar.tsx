@@ -13,6 +13,7 @@ import {
   Search,
   Settings,
   ShoppingCart,
+  Tag,
   User as UserIcon,
   X,
 } from "lucide-react";
@@ -24,8 +25,11 @@ import {
   getDashboardPathByRole,
   getOrdersPathByRole,
   getProfilePathByRole,
+  slugifyCategory,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { apiFetch } from "@/services/api";
+import type { Category } from "@/types";
 import { BrandLogo } from "./BrandLogo";
 import { NotificationBell } from "./NotificationBell";
 
@@ -43,9 +47,26 @@ export function Navbar() {
   const { user, isLoading, logout } = useAuth();
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<Category[]>("/categories")
+      .then((res) => {
+        if (active && Array.isArray(res.data)) {
+          setCategories(res.data);
+        }
+      })
+      .catch(() => {
+        // Non-blocking fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -256,6 +277,48 @@ export function Navbar() {
           )}
         </button>
       </div>
+
+      {/* Horizontal Category Strip */}
+      {categories.length > 0 && (
+        <div className="border-t border-border/60 bg-card/70">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 text-xs sm:px-6 lg:px-8">
+            <span className="inline-flex shrink-0 items-center gap-1 font-semibold uppercase tracking-wider text-muted-foreground">
+              <Tag className="h-3.5 w-3.5 text-accent" />
+              Categories:
+            </span>
+            <Link
+              href="/listings"
+              className={cn(
+                "shrink-0 rounded-full px-3 py-1 font-medium transition-colors",
+                pathname === "/listings"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
+              )}
+            >
+              All Items
+            </Link>
+            {categories.map((cat) => {
+              const slug = slugifyCategory(cat.name);
+              const href = `/categories/${slug}`;
+              const active = pathname === href;
+              return (
+                <Link
+                  key={cat._id}
+                  href={href}
+                  className={cn(
+                    "shrink-0 rounded-full px-3 py-1 font-medium transition-colors",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
+                  )}
+                >
+                  {cat.name}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Mobile Drawer */}
       <AnimatePresence>

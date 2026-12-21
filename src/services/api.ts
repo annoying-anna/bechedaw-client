@@ -18,11 +18,37 @@ export class ApiClientError extends Error {
 }
 
 type TokenGetter = () => Promise<string | null>;
+type WakeupListener = (wakingUp: boolean) => void;
 
 let authTokenGetter: TokenGetter | null = null;
+let activeWakeupRetries = 0;
+const wakeupListeners = new Set<WakeupListener>();
 
 export function setAuthTokenGetter(getter: TokenGetter | null): void {
   authTokenGetter = getter;
+}
+
+export function subscribeServerWakeup(listener: WakeupListener): () => void {
+  wakeupListeners.add(listener);
+  listener(activeWakeupRetries > 0);
+  return () => {
+    wakeupListeners.delete(listener);
+  };
+}
+
+function notifyWakeupChange(delta: 1 | -1): void {
+  activeWakeupRetries = Math.max(0, activeWakeupRetries + delta);
+  const isWaking = activeWakeupRetries > 0;
+  for (const listener of wakeupListeners) {
+    listener(isWaking);
+  }
+}
+
+const RETRYABLE_STATUS_CODES = new Set([502, 503, 504]);
+const RETRY_DELAY_MS = 2000;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export interface ApiFetchOptions extends RequestInit {
@@ -66,11 +92,48 @@ export async function apiFetch<T>(
     : `/${endpoint}`;
   const url = `${clientEnv.API_URL}${normalizedEndpoint}`;
 
-  const response = await fetch(url, {
-    ...rest,
-    headers: resolvedHeaders,
-    credentials: "include",
-  });
+  const executeFetch = () =>
+    fetch(url, {
+      ...rest,
+      headers: resolvedHeaders,
+      credentials: "include",
+    });
+
+  let response: Response | null = null;
+  let networkError: unknown = null;
+
+  try {
+    response = await executeFetch();
+  } catch (err) {
+    networkError = err;
+  }
+
+  // One automatic retry after 2s delay for network errors or 502/503/504 cold starts
+  const shouldRetry =
+    networkError !== null ||
+    (response !== null && RETRYABLE_STATUS_CODES.has(response.status));
+
+  if (shouldRetry) {
+    notifyWakeupChange(1);
+    try {
+      await sleep(RETRY_DELAY_MS);
+      networkError = null;
+      response = await executeFetch();
+    } catch (retryErr) {
+      networkError = retryErr;
+    } finally {
+      notifyWakeupChange(-1);
+    }
+  }
+
+  if (networkError !== null || response === null) {
+    throw new ApiClientError(
+      networkError instanceof Error
+        ? networkError.message
+        : "Network error while contacting server",
+      503
+    );
+  }
 
   let payload: (ApiResponse<T> & {
     errors?: Array<{ path: string; message: string }>;

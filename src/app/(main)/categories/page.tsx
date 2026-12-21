@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { CategoriesGrid } from "@/components/categories/CategoriesGrid";
+
+export const metadata: Metadata = {
+  title: "Categories",
+  description:
+    "Browse active pre-owned marketplace categories including Electronics, Furniture, Vehicles, Books, Fashion, and Home Appliances.",
+};
 
 export default function CategoriesPage() {
   return (
