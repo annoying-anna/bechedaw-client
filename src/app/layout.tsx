@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import {
+  Bricolage_Grotesque,
   Geist_Mono,
   Hind_Siliguri,
-  Inter,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { Toaster } from "sonner";
@@ -11,15 +11,16 @@ import { AuthProvider } from "@/components/providers/AuthProvider";
 import { ServerWakeupBanner } from "@/components/shared/ServerWakeupBanner";
 import "./globals.css";
 
-const displayFont = Plus_Jakarta_Sans({
+const displayFont = Bricolage_Grotesque({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
 });
 
-const bodyFont = Inter({
+const bodyFont = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const banglaFont = Hind_Siliguri({

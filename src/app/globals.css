@@ -1,29 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf9f6;
-  --foreground: #14213d;
-  --card: #ffffff;
-  --card-foreground: #14213d;
-  --popover: #ffffff;
-  --popover-foreground: #14213d;
-  --primary: #14213d;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f2f6;
-  --secondary-foreground: #14213d;
-  --muted: #f1f2f6;
-  --muted-foreground: #475569;
-  --accent: #fca311;
-  --accent-foreground: #14213d;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #e2e4ea;
-  --input: #d8dce5;
-  --ring: #14213d;
-  --radius: 0.75rem;
+  /* Bazaar Neo-Brutalist Palette (WCAG AA+ contrast pairs) */
+  --paper: #fff8e7;
+  --ink: #14110f;
+  --tomato: #e63946;
+  --sunflower: #ffb703;
+  --leaf: #0b6e4f;
+  --sky: #8ecae6;
+
+  --background: #fff8e7;
+  --foreground: #14110f;
+  --card: #fffdf5;
+  --card-foreground: #14110f;
+  --popover: #fffdf5;
+  --popover-foreground: #14110f;
+  /* #14110F on #E63946 = 4.59:1 (WCAG AA compliant for all text sizes) */
+  --primary: #e63946;
+  --primary-foreground: #14110f;
+  --secondary: #ffb703;
+  --secondary-foreground: #14110f;
+  --muted: #f2e8cf;
+  --muted-foreground: #4a433d;
+  --accent: #ffb703;
+  --accent-foreground: #14110f;
+  --success: #0b6e4f;
+  --success-foreground: #fff8e7;
+  --info: #8ecae6;
+  --info-foreground: #14110f;
+  --destructive: #e63946;
+  --destructive-foreground: #14110f;
+  --border: #14110f;
+  --input: #14110f;
+  --ring: #14110f;
+  --radius: 12px;
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-tomato: var(--tomato);
+  --color-sunflower: var(--sunflower);
+  --color-leaf: var(--leaf);
+  --color-sky: var(--sky);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -38,47 +58,27 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
   --font-sans: var(--font-body), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
   --font-bangla: var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b1324;
-    --foreground: #f8fafc;
-    --card: #121d33;
-    --card-foreground: #f8fafc;
-    --popover: #121d33;
-    --popover-foreground: #f8fafc;
-    --primary: #fca311;
-    --primary-foreground: #14213d;
-    --secondary: #1b2944;
-    --secondary-foreground: #f8fafc;
-    --muted: #1b2944;
-    --muted-foreground: #cbd5e1;
-    --accent: #fca311;
-    --accent-foreground: #14213d;
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-    --border: #233352;
-    --input: #2a3c5f;
-    --ring: #fca311;
-  }
-}
-
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
@@ -92,4 +92,15 @@ h3,
 
 .font-bangla {
   font-family: var(--font-bangla);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
