@@ -18,8 +18,8 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "#14213D",
-          color: "#FFFFFF",
+          background: "#14110F",
+          color: "#FFF8E7",
           fontFamily: "sans-serif",
         }}
       >
@@ -28,9 +28,10 @@ export default function OpenGraphImage() {
             style={{
               width: "56px",
               height: "56px",
-              borderRadius: "14px",
-              background: "#FCA311",
-              color: "#14213D",
+              borderRadius: "12px",
+              background: "#FFB703",
+              border: "3px solid #FFF8E7",
+              color: "#14110F",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -41,7 +42,7 @@ export default function OpenGraphImage() {
             B
           </div>
           <span style={{ fontSize: "32px", fontWeight: 700 }}>
-            Bechedaw.com
+            Bechedaw<span style={{ color: "#E63946" }}>.com</span>
           </span>
         </div>
 
@@ -50,13 +51,14 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              width: "fit-content",
+              alignSelf: "flex-start",
               padding: "8px 18px",
-              borderRadius: "999px",
-              background: "rgba(252, 163, 17, 0.18)",
-              color: "#FCA311",
+              borderRadius: "12px",
+              border: "2px solid #FFB703",
+              background: "#1F1A17",
+              color: "#FFB703",
               fontSize: "20px",
-              fontWeight: 600,
+              fontWeight: 700,
             }}
           >
             Verified Pre-Owned Community Marketplace
