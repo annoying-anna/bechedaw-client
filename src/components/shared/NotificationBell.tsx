@@ -1,5 +1,7 @@
 "use client";
 
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -38,6 +40,11 @@ function formatRelativeTime(isoDate: string): string {
 
 export function NotificationBell() {
   const { user } = useAuth();
+  return user ? <AccountBell key={user.email} /> : null;
+}
+
+function AccountBell() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -62,14 +69,7 @@ export function NotificationBell() {
     }
   }, [user]);
 
-  useEffect(() => {
-    if (user) {
-      void loadNotifications();
-    } else {
-      setItems([]);
-      setUnreadCount(0);
-    }
-  }, [loadNotifications, user]);
+  useDashboardLoad(loadNotifications);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { RotateCcw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -45,9 +45,11 @@ export function ListingFilters({
   const [draft, setDraft] = useState<ListingFilterValues>(values);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
+  const [previousValues, setPreviousValues] = useState(values);
+  if (previousValues !== values) {
+    setPreviousValues(values);
     setDraft(values);
-  }, [values]);
+  }
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

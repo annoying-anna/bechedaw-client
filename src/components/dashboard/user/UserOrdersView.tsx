@@ -1,7 +1,9 @@
 "use client";
 
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CreditCard, Eye, Loader2, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -65,9 +67,7 @@ export function UserOrdersView({
     }
   }, [endpoint]);
 
-  useEffect(() => {
-    void loadOrders();
-  }, [loadOrders]);
+  useDashboardLoad(loadOrders);
 
   const handleStatusUpdate = async (
     orderId: string,

@@ -8,7 +8,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { formatBDT } from "@/lib/format";
+import { formatBDT, getOrdersPathByRole } from "@/lib/format";
 import { apiFetch } from "@/services/api";
 import type { Order, PaymentRecord } from "@/types";
 
@@ -21,7 +21,8 @@ interface VerifyResponse {
 
 export function PaymentSuccessView() {
   const searchParams = useSearchParams();
-  const { isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
+  const ordersPath = getOrdersPathByRole(user?.role);
   const sessionId = searchParams.get("session_id");
 
   const verifiedRef = useRef(false);
@@ -30,12 +31,8 @@ export function PaymentSuccessView() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!sessionId) {
-      setStatus("error");
-      setErrorMsg("Missing Stripe session ID.");
-      return;
-    }
+    if (authLoading || !sessionId) return;
+
     if (verifiedRef.current) return;
     verifiedRef.current = true;
 
@@ -61,7 +58,7 @@ export function PaymentSuccessView() {
       });
   }, [authLoading, sessionId]);
 
-  if (status === "loading") {
+  if (sessionId && status === "loading") {
     return (
       <Card className="mx-auto max-w-lg space-y-4 p-10 text-center">
         <Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" />
@@ -76,7 +73,7 @@ export function PaymentSuccessView() {
     );
   }
 
-  if (status === "error") {
+  if (!sessionId || status === "error") {
     return (
       <Card className="mx-auto max-w-lg space-y-5 p-10 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
@@ -86,11 +83,11 @@ export function PaymentSuccessView() {
           <h1 className="text-2xl font-bold text-foreground">
             Payment Verification Failed
           </h1>
-          <p className="text-sm text-muted-foreground">{errorMsg}</p>
+          <p className="text-sm text-muted-foreground">{sessionId ? errorMsg : "Missing Stripe session ID."}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <Button asChild variant="outline">
-            <Link href="/dashboard/user/orders">My Orders</Link>
+            <Link href={ordersPath}>My Orders</Link>
           </Button>
           <Button asChild>
             <Link href="/listings">Browse Listings</Link>
@@ -121,13 +118,13 @@ export function PaymentSuccessView() {
         </Badge>
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {isRefunded
-            ? "Item already sold — payment refunded"
+            ? "Payment refunded"
             : "Thank you for your purchase!"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {isRefunded
-            ? "Another buyer completed payment for this listing moments earlier. Your Stripe payment has been automatically refunded."
-            : "Your payment has been verified and your order is now confirmed. The seller has been notified to ship your item."}
+            ? "This checkout could no longer be completed. Your payment was refunded through Stripe."
+            : "Stripe verified your payment. You can track delivery in your order details."}
         </p>
       </div>
 
@@ -163,7 +160,7 @@ export function PaymentSuccessView() {
       <div className="flex flex-wrap justify-center gap-3 pt-1">
         {orderId && (
           <Button asChild className="gap-2">
-            <Link href={`/dashboard/user/orders/${orderId}`}>
+            <Link href={user?.role === "admin" ? ordersPath : `${ordersPath}/${orderId}`}>
               <Package className="h-4 w-4" />
               View Order Details
             </Link>

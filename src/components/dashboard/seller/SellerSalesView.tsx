@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
+import { useCallback, useState } from "react";
 import { CheckCircle2, ShoppingBag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -57,9 +59,7 @@ export function SellerSalesView() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadSales();
-  }, [loadSales]);
+  useDashboardLoad(loadSales);
 
   const handleConfirmTransition = async () => {
     if (!pendingAction) return;

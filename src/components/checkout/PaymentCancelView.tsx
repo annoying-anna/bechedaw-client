@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { CreditCard, Loader2, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { getOrdersPathByRole } from "@/lib/format";
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,9 +15,12 @@ import { apiFetch } from "@/services/api";
 
 export function PaymentCancelView() {
   const router = useRouter();
+  const { user } = useAuth();
+  const ordersPath = getOrdersPathByRole(user?.role);
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
@@ -52,12 +58,13 @@ export function PaymentCancelView() {
         body: JSON.stringify({ status: "cancelled" }),
       });
       toast.success("Unpaid order cancelled.");
-      router.push("/dashboard/user/orders");
+      router.push(ordersPath);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not cancel order."
       );
       setCancelling(false);
+      setConfirmOpen(false);
     }
   };
 
@@ -104,16 +111,26 @@ export function PaymentCancelView() {
               type="button"
               variant="destructive"
               disabled={retrying || cancelling}
-              onClick={() => void handleCancelOrder()}
+              onClick={() => setConfirmOpen(true)}
             >
               {cancelling ? "Cancelling..." : "Cancel Order"}
             </Button>
           </>
         )}
         <Button asChild variant="outline">
-          <Link href="/dashboard/user/orders">Return to My Orders</Link>
+          <Link href={ordersPath}>Return to My Orders</Link>
         </Button>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Cancel this order?"
+        description="You won’t be able to retry payment for this order. You can place a new order if the item is still available."
+        confirmLabel="Cancel order"
+        cancelLabel="Keep order"
+        loading={cancelling}
+        onConfirm={handleCancelOrder}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </Card>
   );
 }

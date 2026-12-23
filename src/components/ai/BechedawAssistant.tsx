@@ -68,12 +68,13 @@ export function BechedawAssistant() {
     }
   }, [loading, messages, open]);
 
+  const messageId = useRef(0);
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || loading) return;
 
     const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${++messageId.current}`,
       role: "user",
       text,
     };
@@ -103,7 +104,7 @@ export function BechedawAssistant() {
       setMessages((prev) => [
         ...prev,
         {
-          id: `m-${Date.now()}`,
+          id: `m-${++messageId.current}`,
           role: "model",
           text: reply,
           recommendedListings: res.data?.recommendedListings ?? [],
@@ -118,7 +119,7 @@ export function BechedawAssistant() {
       setMessages((prev) => [
         ...prev,
         {
-          id: `e-${Date.now()}`,
+          id: `e-${++messageId.current}`,
           role: "model",
           text: msg,
           isError: true,

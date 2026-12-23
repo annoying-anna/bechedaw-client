@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
+import { useCallback, useState, type FormEvent } from "react";
 import { Edit, FolderTree, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -58,9 +60,7 @@ export function AdminCategoriesView() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadCategories();
-  }, [loadCategories]);
+  useDashboardLoad(loadCategories);
 
   const openCreate = () => {
     setEditing(null);

@@ -64,7 +64,8 @@ const BENEFITS = [
 export function BecomeSellerView({ compact = false }: { compact?: boolean }) {
   const { user, isLoading: authLoading } = useAuth();
   const [applications, setApplications] = useState<SellerApplication[]>([]);
-  const [loadingApps, setLoadingApps] = useState(false);
+  const [loadedEmail, setLoadedEmail] = useState<string>();
+  const loadingApps = user?.role === "user" && loadedEmail !== user.email;
 
   const [businessName, setBusinessName] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
@@ -75,7 +76,7 @@ export function BecomeSellerView({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (!user || user.role !== "user") return;
     let active = true;
-    setLoadingApps(true);
+
 
     apiFetch<SellerApplication[]>("/seller-applications/me", { auth: true })
       .then((res) => {
@@ -86,7 +87,7 @@ export function BecomeSellerView({ compact = false }: { compact?: boolean }) {
         // Non-blocking fallback
       })
       .finally(() => {
-        if (active) setLoadingApps(false);
+        if (active) setLoadedEmail(user.email);
       });
 
     return () => {

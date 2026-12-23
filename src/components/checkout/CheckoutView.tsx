@@ -38,15 +38,10 @@ export function CheckoutView({ listingId }: CheckoutViewProps) {
   const [listing, setListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [shippingAddress, setShippingAddress] = useState("");
+  const [draftAddress, setShippingAddress] = useState<string>();
+  const shippingAddress = draftAddress ?? user?.address ?? "";
   const [addressError, setAddressError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (user?.address && !shippingAddress) {
-      setShippingAddress(user.address);
-    }
-  }, [shippingAddress, user?.address]);
 
   useEffect(() => {
     let active = true;

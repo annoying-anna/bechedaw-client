@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
+import { useCallback, useState } from "react";
 import {
   Ban,
   CheckCircle2,
@@ -95,10 +97,7 @@ export function AdminSellersView() {
     }
   }, [sellerFilter]);
 
-  useEffect(() => {
-    if (tab === "applications") void loadApplications();
-    else void loadSellers();
-  }, [loadApplications, loadSellers, tab]);
+  useDashboardLoad(tab === "applications" ? loadApplications : loadSellers);
 
   const handleReview = async () => {
     if (!reviewTarget) return;

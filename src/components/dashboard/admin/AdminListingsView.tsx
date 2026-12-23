@@ -1,7 +1,9 @@
 "use client";
 
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Package,
@@ -62,9 +64,7 @@ export function AdminListingsView() {
     }
   }, [page, search, sort, status]);
 
-  useEffect(() => {
-    void loadListings();
-  }, [loadListings]);
+  useDashboardLoad(loadListings);
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();

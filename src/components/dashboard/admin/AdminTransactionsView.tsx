@@ -32,7 +32,6 @@ export function AdminTransactionsView() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     apiFetch<AdminTransactionRow[]>(
       `/payments/admin/all?page=${page}&limit=20`,
       { auth: true }
@@ -136,7 +135,7 @@ export function AdminTransactionsView() {
           <PaginationControls
             page={page}
             totalPages={totalPages}
-            onPageChange={setPage}
+            onPageChange={(next) => { if (next !== page) { setLoading(true); setPage(next); } }}
           />
         </>
       )}

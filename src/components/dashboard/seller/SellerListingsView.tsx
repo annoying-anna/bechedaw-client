@@ -1,7 +1,9 @@
 "use client";
 
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Edit, Package, PlusCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -36,9 +38,7 @@ export function SellerListingsView() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadListings();
-  }, [loadListings]);
+  useDashboardLoad(loadListings);
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;

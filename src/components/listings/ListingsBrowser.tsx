@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PackageSearch, RotateCcw, Search, X } from "lucide-react";
+import { RotateCcw, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -62,9 +62,11 @@ export function ListingsBrowser({
 
   const [topSearch, setTopSearch] = useState(filters.search);
 
-  useEffect(() => {
+  const [lastSearch, setLastSearch] = useState(filters.search);
+  if (lastSearch !== filters.search) {
+    setLastSearch(filters.search);
     setTopSearch(filters.search);
-  }, [filters.search]);
+  }
 
   const sort = searchParams.get("sort") || "newest";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);

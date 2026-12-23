@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -39,24 +39,14 @@ export function ProfileSettingsView({
 }) {
   const { user, refreshSession } = useAuth();
 
-  const [name, setName] = useState("");
-  const [profileImage, setProfileImage] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [businessDescription, setBusinessDescription] = useState("");
+  const [name, setName] = useState(user?.name || "");
+  const [profileImage, setProfileImage] = useState(user?.profileImage || user?.image || "");
+  const [phone, setPhone] = useState(user?.phone || "");
+  const [address, setAddress] = useState(user?.address || "");
+  const [businessName, setBusinessName] = useState(user?.businessName || "");
+  const [businessDescription, setBusinessDescription] = useState(user?.businessDescription || "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!user) return;
-    setName(user.name || "");
-    setProfileImage(user.profileImage || user.image || "");
-    setPhone(user.phone || "");
-    setAddress(user.address || "");
-    setBusinessName(user.businessName || "");
-    setBusinessDescription(user.businessDescription || "");
-  }, [user]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

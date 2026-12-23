@@ -1,7 +1,9 @@
 "use client";
 
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -9,6 +11,7 @@ import {
   Loader2,
   MapPin,
   Package,
+  Download,
   Printer,
   Star,
 } from "lucide-react";
@@ -98,9 +101,7 @@ export function UserOrderDetailsView({
     }
   }, [orderId]);
 
-  useEffect(() => {
-    void loadOrder();
-  }, [loadOrder]);
+  useDashboardLoad(loadOrder);
 
   const handleStatusUpdate = async (status: "delivered" | "cancelled") => {
     setBusy(true);
@@ -219,16 +220,36 @@ export function UserOrderDetailsView({
         </Button>
 
         {order.paymentStatus === "paid" && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => window.print()}
-            className="gap-1.5"
-          >
-            <Printer className="h-4 w-4" />
-            Print Receipt
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <a
+                download={`bechedaw-receipt-${order._id}.txt`}
+                href={`data:text/plain;charset=utf-8,${encodeURIComponent([
+                  "Bechedaw.com | Payment receipt",
+                  "Order ID: " + order._id,
+                  "Placed: " + new Date(order.createdAt).toLocaleString(),
+                  "Item: " + (listing?.title || order.listingId),
+                  "Seller ID: " + order.sellerId,
+                  "Buyer ID: " + order.buyerId,
+                  "Paid: BDT " + order.amount.toFixed(2),
+                  "Payment method: Stripe",
+                ].join("\n"))}`}
+              >
+                <Download className="h-4 w-4" />
+                Download Receipt
+              </a>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => window.print()}
+              className="gap-1.5"
+            >
+              <Printer className="h-4 w-4" />
+              Print Receipt
+            </Button>
+          </div>
         )}
       </div>
 

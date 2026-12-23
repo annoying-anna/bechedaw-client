@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
+import { useCallback, useState, type FormEvent } from "react";
 import { Ban, CheckCircle2, Search, ShoppingBag, Store, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -57,9 +59,7 @@ export function AdminUsersView() {
     }
   }, [page, search]);
 
-  useEffect(() => {
-    void loadUsers();
-  }, [loadUsers]);
+  useDashboardLoad(loadUsers);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();

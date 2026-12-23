@@ -65,14 +65,11 @@ export function ListingDetailsView({ id }: ListingDetailsViewProps) {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [wishlistBusy, setWishlistBusy] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [optimistic, setIsWishlisted] = useState<boolean>();
+  const isWishlisted = optimistic ?? Boolean(user?.wishlist?.includes(id));
 
   const currentUserId = user?._id || user?.id || "";
   const isAuthenticated = Boolean(currentUserId);
-
-  useEffect(() => {
-    setIsWishlisted(Boolean(user?.wishlist?.includes(id)));
-  }, [id, user?.wishlist]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -149,13 +146,14 @@ export function ListingDetailsView({ id }: ListingDetailsViewProps) {
         auth: true,
       });
       toast.success(prev ? "Removed from wishlist" : "Saved to wishlist");
-      void refreshSession();
+      await refreshSession();
     } catch (err) {
       setIsWishlisted(prev);
       toast.error(
         err instanceof Error ? err.message : "Could not update wishlist."
       );
     } finally {
+      setIsWishlisted(undefined);
       setWishlistBusy(false);
     }
   };

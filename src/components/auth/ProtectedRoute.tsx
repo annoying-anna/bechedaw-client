@@ -69,6 +69,16 @@ export function ProtectedRoute({
     }
 
     if (isRoleBlocked || isUnauthorizedSellerAccess) {
+      if (user.role === "seller" && user.sellerStatus === "approved") {
+        if (pathname === "/dashboard/user/become-seller") {
+          router.replace("/dashboard/seller");
+          return;
+        }
+        if (/^\/dashboard\/user\/orders(\/|$)/.test(pathname)) {
+          router.replace(pathname.replace("/dashboard/user/orders", "/dashboard/seller/purchases"));
+          return;
+        }
+      }
       router.replace("/unauthorized");
     }
   }, [

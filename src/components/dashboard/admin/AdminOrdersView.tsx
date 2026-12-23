@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
+import { useCallback, useState, type FormEvent } from "react";
 import { RotateCcw, Search, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -62,9 +64,7 @@ export function AdminOrdersView() {
     }
   }, [endDate, page, paymentStatus, search, startDate, status]);
 
-  useEffect(() => {
-    void loadOrders();
-  }, [loadOrders]);
+  useDashboardLoad(loadOrders);
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();

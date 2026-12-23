@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useDashboardLoad } from "@/lib/useDashboardLoad";
+
+import { useCallback, useState } from "react";
 import { Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -37,9 +39,7 @@ export function AdminReviewsView() {
     }
   }, [page]);
 
-  useEffect(() => {
-    void loadReviews();
-  }, [loadReviews]);
+  useDashboardLoad(loadReviews);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
